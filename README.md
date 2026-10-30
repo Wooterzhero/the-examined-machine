@@ -1,9 +1,23 @@
-# MI Lab — personal mechanistic interpretability laboratory
+# Interpretability Lab — a personal mechanistic interpretability laboratory
 
 Goal: look inside a small open-weight language model, study how it represents
 emotion concepts, then move to sparse autoencoders and causal interventions.
 Rigor rules: hypotheses are written before running, observations are kept
 separate from interpretations, and every run records exactly what produced it.
+
+**Status (2026-10-30):** environment installed and verified (E000); GPT-2 small
+pinned by commit hash; induction heads reproduced as a tool check (E001); first
+emotion-vs-neutral probing experiment with controls (E002). See
+`docs/MORNING_REPORT.md` for the current state and `journal/` for each experiment.
+
+| Experiment | What | Result (one line) |
+|---|---|---|
+| [E000](journal/E000_gpu_smoke_test.md) | GPU smoke test | CUDA OK, 66.8 TFLOPS bf16, VRAM released after stop |
+| [E001](journal/E001_induction_heads.md) | Reproduce induction heads in GPT-2 small | The five literature heads (L5H1, L5H5, L6H9, L7H2, L7H10) are the five strongest |
+| [E002](journal/E002_emotion_probe.md) | Emotional vs neutral sentences, linear probes by layer | Separable (0.98), but ~0.88 of it is vocabulary; contextual part emerges by layers 7–9 at the last token |
+
+Hardware/software: Windows 11, RTX 4070 SUPER (12 GB), Python 3.12, PyTorch 2.14 (CUDA 13.0),
+TransformerLens 3.9, SAELens 6.54; exact versions in `uv.lock`.
 
 ## The on/off switch
 
@@ -60,8 +74,21 @@ C:\Users\<you>\mi-lab-data\    NOT synced; everything here is regenerable
 ## Reproducing a result
 1. `git checkout <commit>` recorded in the run's `environment.json`.
 2. `lab setup` rebuilds the identical environment from `uv.lock`.
-3. `lab run experiments\<script>.py` with the config in `config.json`.
+3. `lab run experiments\download_gpt2.py -Online` fetches the model at the revision pinned in `data/models.yaml`.
+4. `lab run experiments\<script>.py` with the config in `config.json`.
+
+## Tests
+`lab run -m pytest` — checks the OneDrive guard, stimulus balance and lexicon
+rules, run logging, and (once the model is downloaded) an offline, deterministic
+GPT-2 forward pass.
+
+## What is and isn't in this repository
+Tracked: code, docs, journal, the hand-built stimulus set (small, versioned by
+SHA-256), run folders with configs/metrics/interactive figures, the executed
+notebook. Not tracked (and never inside this folder): model weights, package
+caches, virtual environments, activation dumps, credentials.
 
 ## Phases
-See `docs/00_setup_proposal.md`. Phase 0 (environment) is installed; Phase 1
-(first model download) needs separate approval.
+See `docs/00_setup_proposal.md`. Phases 0–1 are done; Phase 2 (Gemma-2-2B),
+Phase 3 (sparse autoencoders) and Phase 4 (causal interventions) each need
+separate approval before anything is downloaded.

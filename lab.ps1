@@ -51,7 +51,6 @@ $Data = if ($env:LAB_DATA) { $env:LAB_DATA } else { Join-Path $env:USERPROFILE '
 $Venv = Join-Path $Data 'venv'
 $Py   = Join-Path $Venv 'Scripts\python.exe'
 $Logs = Join-Path $Data 'logs'
-$PidFile = Join-Path $Logs 'jupyter.pid'
 $PythonVersion = '3.12'
 $script:ExitCode = 0
 
@@ -142,26 +141,23 @@ function Get-DirSizeGB([string]$Path) {
     return [math]::Round(($sum / 1GB), 2)
 }
 
-function Test-JupyterRunning {
-    if (-not (Test-Path $PidFile)) { return $null }
-    $jpid = [int](Get-Content $PidFile | Select-Object -First 1)
-    $p = Get-CimInstance Win32_Process -Filter "ProcessId = $jpid" -ErrorAction SilentlyContinue
-    if ($p -and $p.ExecutablePath -and $p.ExecutablePath.StartsWith($Data, [System.StringComparison]::OrdinalIgnoreCase)) { return $p }
-    return $null
-}
-
 function Get-JupyterUrl {
     # Jupyter writes one jpserver-<pid>.json per running server into JUPYTER_RUNTIME_DIR.
+    # We trust it only if that pid is alive AND is a lab process (exe inside DATA).
     $files = Get-ChildItem (Join-Path $Data 'jupyter\runtime') -Filter 'jpserver-*.json' -ErrorAction SilentlyContinue
     foreach ($f in $files) {
         try {
             $j = Get-Content $f.FullName -Raw | ConvertFrom-Json
             $alive = Get-Process -Id $j.pid -ErrorAction SilentlyContinue
-            if ($alive -and $j.port -eq $Port) { return "$($j.url)lab?token=$($j.token)" }
+            if ($alive -and $alive.Path -and $alive.Path.StartsWith($Data, [System.StringComparison]::OrdinalIgnoreCase) -and $j.port -eq $Port) {
+                return "$($j.url)lab?token=$($j.token)"
+            }
         } catch { }
     }
     return $null
 }
+
+function Test-JupyterRunning { return [bool](Get-JupyterUrl) }
 
 # ---- Commands ---------------------------------------------------------------
 function Invoke-Setup {
@@ -199,20 +195,18 @@ function Invoke-Setup {
 function Invoke-Start {
     Set-LabEnv
     if (-not (Test-Path $Py)) { throw "Lab environment not installed. Run: lab setup" }
-    $running = Test-JupyterRunning
-    if ($running) {
-        Write-Step "JupyterLab already running (PID $($running.ProcessId))."
-        $u = Get-JupyterUrl; if ($u) { Write-Step $u }
-        return
-    }
+    $existing = Get-JupyterUrl
+    if ($existing) { Write-Step "JupyterLab already running: $existing"; return }
     New-Item -ItemType Directory -Force -Path $Logs | Out-Null
-    $jl = Join-Path $Venv 'Scripts\jupyter-lab.exe'
-    $jlArgs = @('--ServerApp.ip=127.0.0.1', "--port=$Port", "--ServerApp.root_dir=`"$Root`"", '--ServerApp.open_browser=True')
+    $jl  = Join-Path $Venv 'Scripts\jupyter-lab.exe'
+    $log = Join-Path $Logs 'jupyter.log'
+    # Launched via a hidden cmd.exe using ShellExecute (no stdout redirection from PowerShell):
+    # the server then does NOT inherit this console's handles, so whatever ran `lab start`
+    # (a terminal, a script, an editor task) is free to exit. cmd's own redirection keeps a log.
+    $cmdLine = "/d /c `"`"$jl`" --ServerApp.ip=127.0.0.1 --port=$Port --ServerApp.root_dir=`"$Root`" --ServerApp.open_browser=True > `"$log`" 2>&1`""
     $mode = if ($Online) { 'ALLOWED' } else { 'blocked (use -Online to allow)' }
     Write-Step "Starting JupyterLab on http://127.0.0.1:$Port (localhost only). Hugging Face downloads: $mode"
-    $p = Start-Process -FilePath $jl -ArgumentList $jlArgs -WorkingDirectory $Root -WindowStyle Hidden -PassThru `
-        -RedirectStandardOutput (Join-Path $Logs 'jupyter.out.log') -RedirectStandardError (Join-Path $Logs 'jupyter.err.log')
-    Set-Content -Path $PidFile -Value $p.Id
+    $p = Start-Process -FilePath 'cmd.exe' -ArgumentList $cmdLine -WorkingDirectory $Root -WindowStyle Hidden -PassThru
     $url = $null
     for ($i = 0; $i -lt 60; $i++) {
         Start-Sleep -Milliseconds 500
@@ -221,12 +215,12 @@ function Invoke-Start {
     }
     if ($url) {
         Write-Step "JupyterLab is up: $url"
-        Write-Step "When you're done (and before gaming): lab stop"
+        Write-Step "Log: $log   |   When you're done (and before gaming): lab stop"
     } elseif ($p.HasExited) {
-        Write-Warn "JupyterLab exited early. See $Logs\jupyter.err.log"
+        Write-Warn "JupyterLab exited early. See $log"
         $script:ExitCode = 1
     } else {
-        Write-Warn "JupyterLab started (PID $($p.Id)) but reported no URL yet. Try: lab status"
+        Write-Warn "JupyterLab was launched but has not reported a URL yet. Try: lab status"
     }
 }
 
@@ -255,7 +249,6 @@ function Invoke-Stop {
     }
     for ($i = 0; $i -lt 20; $i++) { if (@(Get-LabProcesses).Count -eq 0) { break }; Start-Sleep -Milliseconds 500 }
 
-    Remove-Item $PidFile -ErrorAction SilentlyContinue
     Get-ChildItem (Join-Path $Data 'jupyter\runtime') -Filter 'jpserver-*.json' -ErrorAction SilentlyContinue | Remove-Item -ErrorAction SilentlyContinue
 
     $still = @(Get-LabProcesses)

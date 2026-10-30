@@ -1,7 +1,7 @@
 # 00 — System report and setup proposal
 
-Status: **PROPOSAL, awaiting approval.** Nothing has been installed or downloaded.
-Inspected: 2026-10-30, read-only.
+Status: **Phase 0 approved and installed; Phase 1 (GPT-2 small) approved and done; first emotion experiment (E002) run** — see `docs/MORNING_REPORT.md`. Phases 2 (Gemma-2-2B), 3 (SAEs) and 4 still need separate approval.
+Inspected: 2026-10-30, read-only. Kept as the original plan for reference.
 
 ---
 

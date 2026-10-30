@@ -18,6 +18,14 @@ mi-lab-data/
 *.npz
 runs/**/activations/
 
+# Credentials (the lab never needs any, but keep them out if they ever appear)
+.env
+.env.*
+*.pem
+*.key
+*token*
+secrets*
+
 # Notebook and tooling clutter
 .ipynb_checkpoints/
 .pytest_cache/
@@ -27,3 +35,6 @@ runs/**/activations/
 # OS
 Thumbs.db
 desktop.ini
+
+# Shortcuts dropped into the folder by other apps
+*.lnk

@@ -1,0 +1,98 @@
+{
+  "model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+  "activations_file": "<LAB_DATA>\\activations\\E002_20261030_004142.npz",
+  "n_items": 1000,
+  "length_by_class": {
+    "joy/explicit": {
+      "mean_tokens": 11.4,
+      "std": 1.01
+    },
+    "joy/implicit": {
+      "mean_tokens": 12.3,
+      "std": 1.28
+    },
+    "sadness/explicit": {
+      "mean_tokens": 11.2,
+      "std": 1.21
+    },
+    "sadness/implicit": {
+      "mean_tokens": 12.0,
+      "std": 0.91
+    },
+    "anger/explicit": {
+      "mean_tokens": 11.2,
+      "std": 1.21
+    },
+    "anger/implicit": {
+      "mean_tokens": 12.9,
+      "std": 1.33
+    },
+    "fear/explicit": {
+      "mean_tokens": 11.0,
+      "std": 1.01
+    },
+    "fear/implicit": {
+      "mean_tokens": 12.4,
+      "std": 1.68
+    },
+    "neutral/neutral": {
+      "mean_tokens": 11.95,
+      "std": 1.48
+    }
+  },
+  "best_A_implicit_vs_neutral": {
+    "layer": 7,
+    "balanced_acc": 0.9812,
+    "std": 0.0375
+  },
+  "best_B_explicit_vs_neutral": {
+    "layer": 1,
+    "balanced_acc": 1.0,
+    "std": 0.0
+  },
+  "best_C_transfer_explicit_to_implicit": {
+    "layer": 12,
+    "balanced_acc": 0.8513,
+    "std": 0.0
+  },
+  "best_C_transfer_implicit_to_explicit": {
+    "layer": 9,
+    "balanced_acc": 0.9525,
+    "std": 0.0
+  },
+  "D_shuffled_control_range": [
+    0.482,
+    0.569
+  ],
+  "E_length_only_A": 0.568,
+  "best_F_4way_implicit": {
+    "layer": 9,
+    "balanced_acc": 0.755,
+    "std": 0.1068
+  },
+  "best_F_4way_explicit": {
+    "layer": 7,
+    "balanced_acc": 0.96,
+    "std": 0.0483
+  },
+  "best_A_last_token": {
+    "layer": 9,
+    "balanced_acc": 0.98,
+    "std": 0.0242
+  },
+  "A_implicit_vs_neutral_by_layer_mean_pooled": [
+    0.88,
+    0.91,
+    0.9275,
+    0.9375,
+    0.935,
+    0.94,
+    0.98,
+    0.9812,
+    0.975,
+    0.975,
+    0.9662,
+    0.9563,
+    0.9637
+  ]
+}
