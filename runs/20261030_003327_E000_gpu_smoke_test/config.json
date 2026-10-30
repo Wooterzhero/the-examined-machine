@@ -1,0 +1,7 @@
+{
+  "matrix_size": 4096,
+  "dtype": "bfloat16",
+  "warmup": 3,
+  "repeats": 20,
+  "seed": 0
+}

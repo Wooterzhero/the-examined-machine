@@ -1,0 +1,60 @@
+[project]
+name = "milab"
+version = "0.1.0"
+description = "Personal mechanistic interpretability lab: emotion concepts, sparse autoencoders, causal interventions"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # Math engine. CUDA 13.0 build, served from the PyTorch index (see [tool.uv.sources]).
+    "torch>=2.14,<2.15",
+
+    # Interpretability
+    "transformer-lens>=2.0",   # hooks into every internal step of a model
+    "sae-lens>=6.0",           # load / train sparse autoencoders
+    "circuitsvis>=1.43",       # interactive attention-pattern viewers
+
+    # Hugging Face: downloading and loading model weights
+    "transformers>=4.40",
+    "accelerate>=1.0",
+    "safetensors>=0.4",
+    "huggingface-hub>=0.30",
+    "datasets>=3.0",
+
+    # Numerics and analysis
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "scikit-learn>=1.5",       # PCA, linear probes
+    "einops>=0.8",             # readable tensor reshaping
+
+    # Visualisation
+    "plotly>=5.24",            # interactive figures saved as standalone HTML
+
+    # Notebook interface (only runs after `lab start`)
+    "jupyterlab>=4.2",
+    "ipywidgets>=8.1",
+
+    # Utilities
+    "pyyaml>=6.0",
+    "tqdm>=4.66",
+]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu130" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[build-system]
+requires = ["uv_build>=0.10.0,<0.11.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --tb=short -p no:cacheprovider"   # no .pytest_cache inside the synced folder

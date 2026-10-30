@@ -1,0 +1,29 @@
+# This folder is synced to OneDrive and tracked by git: keep it light.
+# Heavy and generated files live in C:\Users\<you>\mi-lab-data (see lab.ps1).
+
+# Python environments / bytecode (must never appear here)
+.venv/
+venv/
+__pycache__/
+*.pyc
+mi-lab-data/
+
+# Model weights, tensors, activation dumps
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.ckpt
+*.npy
+*.npz
+runs/**/activations/
+
+# Notebook and tooling clutter
+.ipynb_checkpoints/
+.pytest_cache/
+.jupyter/
+.ipython/
+
+# OS
+Thumbs.db
+desktop.ini

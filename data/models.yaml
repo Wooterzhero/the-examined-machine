@@ -1,0 +1,15 @@
+gpt2:
+  repo_id: gpt2
+  canonical_repo: openai-community/gpt2
+  revision: 607a30d783dfa663caf39e06633721c8d4cfcd7e
+  files:
+  - config.json
+  - generation_config.json
+  - model.safetensors
+  - tokenizer.json
+  - tokenizer_config.json
+  - vocab.json
+  - merges.txt
+  snapshot_path: <LAB_DATA>\hf\hub\models--gpt2\snapshots\607a30d783dfa663caf39e06633721c8d4cfcd7e
+  size_bytes: 550959861
+  downloaded_at: '2026-10-30T07:35:24+00:00'

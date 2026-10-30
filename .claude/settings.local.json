@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(nvidia-smi)",
+      "PowerShell(nvidia-smi --query-gpu=name,memory.total,memory.used,memory.free,driver_version,compute_cap,pcie.link.gen.max --format=csv)",
+      "PowerShell($os = Get-CimInstance Win32_OperatingSystem; $cs = Get-CimInstance Win32_ComputerSystem; $cpu = Get-CimInstance Win32_Processor; \"OS: $\\($os.Caption\\) $\\($os.Version\\) build $\\($os.BuildNumber\\) $\\($os.OSArchitecture\\)\"; \"CPU: $\\($cpu.Name\\) | cores $\\($cpu.NumberOfCores\\) | threads $\\($cpu.NumberOfLogicalProcessors\\)\"; \"RAM total GB: $\\([math]::Round\\($cs.TotalPhysicalMemory/1GB,1\\)\\)\"; \"RAM free GB: $\\([math]::Round\\($os.FreePhysicalMemory/1MB,1\\)\\)\"; \"Pagefile/virtual total GB: $\\([math]::Round\\($os.TotalVirtualMemorySize/1MB,1\\)\\)\"; try { $lp = \\(Get-ItemProperty 'HKLM:\\\\SYSTEM\\\\CurrentControlSet\\\\Control\\\\FileSystem' -Name LongPathsEnabled -ErrorAction Stop\\).LongPathsEnabled; \"LongPathsEnabled: $lp\" } catch { \"LongPathsEnabled: not set\" })"
+    ]
+  }
+}

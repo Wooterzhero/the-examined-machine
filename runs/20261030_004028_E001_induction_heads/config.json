@@ -1,0 +1,9 @@
+{
+  "model": "gpt2",
+  "seq_len": 50,
+  "batch": 10,
+  "vocab_min": 1000,
+  "vocab_max": 20000,
+  "seed": 0,
+  "induction_threshold": 0.5
+}

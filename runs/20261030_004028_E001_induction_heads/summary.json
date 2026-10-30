@@ -1,0 +1,29 @@
+{
+  "finished_at": "2026-10-30T00:40:35",
+  "model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+  "n_layers": 12,
+  "n_heads": 12,
+  "loss_first_copy": 12.3688,
+  "loss_second_copy": 0.4307,
+  "induction_heads_above_threshold": [
+    "L5H1 (0.909)",
+    "L5H5 (0.936)",
+    "L6H9 (0.918)",
+    "L7H2 (0.84)",
+    "L7H10 (0.916)",
+    "L10H1 (0.538)"
+  ],
+  "top_induction_head": "L5H5",
+  "top_induction_score": 0.9365,
+  "prev_token_heads_above_0.5": [
+    "L3H7 (0.541)",
+    "L4H11 (0.989)"
+  ],
+  "known_heads_scores": {
+    "L5H1": 0.909,
+    "L5H5": 0.936,
+    "L6H9": 0.918,
+    "L7H2": 0.84,
+    "L7H10": 0.916
+  }
+}
