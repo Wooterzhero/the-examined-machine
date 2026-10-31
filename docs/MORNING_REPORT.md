@@ -68,18 +68,12 @@ Smaller lessons: TransformerLens 3.9 marks `HookedTransformer` as deprecated in 
 
 ## 6. Needs your action or approval
 
-**A. GitHub (blocked: `gh` not installed; no stored credentials were looked at).** The repository is ready: professional README, `.gitignore` excluding weights/caches/venvs/credentials/large files, and a content scan of all 61 tracked files found **no API keys, tokens, passwords, private keys or e-mail addresses**. The only personal detail is your Windows username inside absolute paths in the run records (`runs/*/environment.json`, `metrics.json`, `summary.json`), `data/models.yaml` and `runs/index.html`. Those are factual environment records; for a *private* repo I suggest leaving them, but say the word and I'll genericise them. To create the private repo and push:
+**A. GitHub (repository created, nothing pushed yet).** Target: `https://github.com/Wooterzhero/interpretability-lab`, set as the local `origin` remote. Status on 2026-10-30: the push is on hold for two reasons.
 
-```bash
-winget install --id GitHub.cli -e
-```
-```bash
-gh auth login
-```
-```bash
-gh repo create interpretability-lab --private --source . --remote origin --push
-```
-(Run the last one from the LAB folder. It creates the repo under your personal account, adds the `origin` remote and pushes `main`.) Repository URL: **pending** — fill in `https://github.com/<your-user>/interpretability-lab` here once created.
+1. GitHub reports the repository as **public** (`"private": false`, readable without logging in). It is empty, so nothing is exposed. It must be switched to private in the repository's Settings before pushing; `gh` is not installed and the lab does not change GitHub settings.
+2. The two original commits still contain the Windows username inside absolute paths. Current files are clean, so a normal push would keep the history but include those old versions. Removing them would rewrite both commits and change the hashes recorded in the run folders. This is your decision.
+
+Windows usernames and absolute paths have been removed from all tracked files: run records and `data/models.yaml` now use `<LAB_ROOT>` / `<LAB_DATA>`, and new runs write those placeholders automatically (`paths.redact`). `C:\Users\<you>\...` in the docs is a generic placeholder. This redaction is the only edit made to past run records.
 
 **B. Research next step (recommended, no downloads needed):** build `emotion_v2` stimuli with high-arousal *non-emotional* neutral sentences, length-matched, several syntactic frames; re-run E002 reporting deltas over the layer-0 probe; then a per-token analysis of the probe direction. I can do this on request.
 

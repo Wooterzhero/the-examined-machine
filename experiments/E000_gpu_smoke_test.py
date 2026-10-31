@@ -32,12 +32,12 @@ def main() -> int:
     cfg = {"matrix_size": 4096, "dtype": "bfloat16", "warmup": 3, "repeats": 20, "seed": 0}
     run = runlog.Run("E000_gpu_smoke_test", cfg)
     obs: dict = {
-        "python_executable": sys.executable,
+        "python_executable": paths.redact(sys.executable),
         "torch_version": torch.__version__,
         "torch_cuda_build": torch.version.cuda,
         "cuda_available": torch.cuda.is_available(),
         "hf_hub_offline": os.environ.get("HF_HUB_OFFLINE"),
-        "hf_home": os.environ.get("HF_HOME"),
+        "hf_home": paths.redact(os.environ.get("HF_HOME", paths.HF_HOME)),
     }
 
     if obs["cuda_available"]:

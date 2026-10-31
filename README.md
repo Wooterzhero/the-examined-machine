@@ -87,6 +87,8 @@ Tracked: code, docs, journal, the hand-built stimulus set (small, versioned by
 SHA-256), run folders with configs/metrics/interactive figures, the executed
 notebook. Not tracked (and never inside this folder): model weights, package
 caches, virtual environments, activation dumps, credentials.
+Run records store locations as `<LAB_ROOT>` and `<LAB_DATA>` rather than absolute
+paths, so they contain no machine-specific details.
 
 ## Phases
 See `docs/00_setup_proposal.md`. Phases 0–1 are done; Phase 2 (Gemma-2-2B),

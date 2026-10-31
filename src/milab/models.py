@@ -53,7 +53,7 @@ def download_gpt2() -> dict:
         "canonical_repo": "openai-community/gpt2",
         "revision": revision,
         "files": GPT2_FILES,
-        "snapshot_path": snapshot,
+        "snapshot_path": paths.redact(snapshot),
         "size_bytes": size,
         "downloaded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }

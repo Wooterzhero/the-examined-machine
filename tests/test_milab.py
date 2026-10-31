@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import collections
+import json
 import re
 from pathlib import Path
 
@@ -18,6 +19,12 @@ def test_onedrive_guard_rejects_synced_paths(monkeypatch):
     assert not paths.is_inside_onedrive(Path(r"C:\Users\someone\mi-lab-data\hf"))
     with pytest.raises(RuntimeError):
         paths.assert_heavy_path(Path(r"C:\Users\someone\OneDrive\big"))
+
+
+def test_redact_hides_machine_paths():
+    assert paths.redact(paths.LAB_DATA / "hf") == str(Path("<LAB_DATA>") / "hf")
+    assert paths.redact(paths.LAB_ROOT / "runs") == str(Path("<LAB_ROOT>") / "runs")
+    assert str(Path.home()) not in paths.redact(Path.home() / "x")
 
 
 def test_data_dir_is_outside_onedrive():
@@ -93,6 +100,11 @@ def test_sysinfo_has_reproducibility_fields():
     info = sysinfo.collect()
     for key in ("python", "platform", "git", "uv_lock_sha256", "packages", "torch"):
         assert key in info
+
+
+def test_sysinfo_contains_no_home_path():
+    home = str(Path.home())
+    assert home.lower() not in json.dumps(sysinfo.collect()).replace("\\\\", "\\").lower()
 
 
 # ----------------------------------------------------------------------------- model (only if pinned)

@@ -162,7 +162,7 @@ def main() -> int:
     act_path.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(act_path, mean=feats["mean"], last=feats["last"], n_tokens=feats["n_tokens"],
                         ids=np.array([it["id"] for it in items]))
-    run.log(activations_file=str(act_path))
+    run.log(activations_file=paths.redact(act_path))
 
     cats = np.array([it["category"] for it in items])
     conds = np.array([it["condition"] for it in items])

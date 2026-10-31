@@ -7,6 +7,7 @@ module also imports in a plain interpreter.
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 
 # LAB: this project folder (synced to OneDrive). Code, notes, small results.
@@ -19,6 +20,14 @@ RUNS_DIR = LAB_ROOT / "runs"
 STIMULI_DIR = LAB_ROOT / "data" / "stimuli"
 ACTIVATIONS_DIR = LAB_DATA / "activations"
 HF_HOME = Path(os.environ.get("HF_HOME", LAB_DATA / "hf"))
+
+
+def redact(value: object) -> str:
+    """Replace machine-specific locations with placeholders, for anything written to tracked files."""
+    text = str(value)
+    for location, token in ((LAB_ROOT, "<LAB_ROOT>"), (LAB_DATA, "<LAB_DATA>"), (Path.home(), "<HOME>")):
+        text = re.sub(re.escape(str(location)), lambda _: token, text, flags=re.IGNORECASE)
+    return text
 
 
 def is_inside_onedrive(path: Path) -> bool:

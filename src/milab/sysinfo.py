@@ -53,14 +53,14 @@ def collect() -> dict:
     info: dict = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "python": sys.version,
-        "python_executable": sys.executable,
+        "python_executable": paths.redact(sys.executable),
         "platform": platform.platform(),
-        "lab_root": str(paths.LAB_ROOT),
-        "lab_data": str(paths.LAB_DATA),
+        "lab_root": paths.redact(paths.LAB_ROOT),
+        "lab_data": paths.redact(paths.LAB_DATA),
         "git": git_state(),
         "uv_lock_sha256": file_sha256(paths.LAB_ROOT / "uv.lock"),
         "packages": {name: _version(name) for name in KEY_PACKAGES},
-        "env_flags": {k: os.environ.get(k) for k in
+        "env_flags": {k: paths.redact(os.environ[k]) if k in os.environ else None for k in
                       ("HF_HUB_OFFLINE", "HF_HOME", "LAB_ONLINE", "CUDA_VISIBLE_DEVICES", "CUBLAS_WORKSPACE_CONFIG")},
         "nvidia_driver": _run(["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"]),
     }
