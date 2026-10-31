@@ -170,7 +170,8 @@ and are out of scope for now.
   effect sizes with confidence intervals.
 - Treat max-activating examples, probe accuracy and pretty plots as *suggestive*;
   causal tests are the stronger evidence.
-- Runs and raw data are append-only; nothing is edited after the fact.
+- Runs and raw data are append-only; nothing is edited after the fact
+  (one documented exception: `docs/03_history_rewrite.md`).
 
 ## 7. Decisions for you
 1. Approve **Phase 0**? (No model downloads in Phase 0.)

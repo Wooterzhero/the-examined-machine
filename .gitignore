@@ -16,6 +16,11 @@ mi-lab-data/
 *.ckpt
 *.npy
 *.npz
+*.gguf
+*.onnx
+*.h5
+*.pkl
+*.pickle
 runs/**/activations/
 
 # Credentials (the lab never needs any, but keep them out if they ever appear)
@@ -38,3 +43,29 @@ desktop.ini
 
 # Shortcuts dropped into the folder by other apps
 *.lnk
+
+# Downloaded datasets, archives and tool caches
+*.parquet
+*.arrow
+*.zip
+*.tar
+*.tar.gz
+.cache/
+hf_cache/
+wandb/
+
+# More credential files
+*.env
+.envrc
+credentials*.json
+id_rsa
+.netrc
+.npmrc
+.pypirc
+.git-credentials
+
+# Machine-local tool settings
+.claude/settings.local.json
+
+# "*token*" above would otherwise skip E001 figures such as fig2_prev_token_scores
+!runs/**/fig*.html

@@ -1,7 +1,7 @@
 # 01 — How to read what the lab produces
 
 ## Where results live
-- **`runs/<timestamp>_<name>/`** — one folder per execution of an experiment script. Never edited after the fact.
+- **`runs/<timestamp>_<name>/`** — one folder per execution of an experiment script. Never edited after the fact, with one documented exception (`docs/03_history_rewrite.md`).
   - `config.json` — the parameters used (model revision, stimulus file + hash, seeds, probe settings).
   - `environment.json` — what produced it: Python/torch/CUDA versions, GPU, driver, git commit (+ whether the tree was dirty), `uv.lock` hash, key package versions, Hugging Face offline flag.
   - `metrics.json` / `summary.json` — the numbers.
