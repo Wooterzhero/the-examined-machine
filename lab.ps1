@@ -15,6 +15,9 @@ Usage (via lab.cmd):
   lab setup                      install Python 3.12 + packages into DATA (first time, or to rebuild)
   lab start   [-Online]          launch JupyterLab (localhost only) and open it in your browser
   lab stop                       terminate every lab process, free VRAM
+  lab dashboard [-Port 8590]     launch the research dashboard (Streamlit, localhost only) and open it
+  lab dashboard stop             stop only the dashboard; JupyterLab keeps running
+  lab dashboard status           is the dashboard running, and where
   lab status                     what is running, GPU memory, disk, DATA size, OneDrive hygiene
   lab run <script> [args] [-Online]   run a script with the lab's Python
   lab run -m pytest              run the test suite (any "python ..." arguments work)
@@ -28,6 +31,7 @@ Usage (via lab.cmd):
 $Command = 'help'
 $Online  = $false     # allow Hugging Face downloads in the processes this command starts
 $Port    = 8888
+$PortSet = $false     # true when -Port was given (the dashboard has its own default, 8590)
 $Rest    = @()
 $tokens = @($args)
 if ($tokens.Count -gt 0) {
@@ -39,7 +43,7 @@ if ($tokens.Count -gt 0) {
 for ($i = 0; $i -lt $tokens.Count; $i++) {
     $t = [string]$tokens[$i]
     if ($t -ieq '-Online') { $Online = $true }
-    elseif ($t -ieq '-Port' -and ($i + 1) -lt $tokens.Count) { $Port = [int]$tokens[$i + 1]; $i++ }
+    elseif ($t -ieq '-Port' -and ($i + 1) -lt $tokens.Count) { $Port = [int]$tokens[$i + 1]; $PortSet = $true; $i++ }
     else { $Rest += $t }
 }
 
@@ -276,6 +280,8 @@ function Invoke-Status {
         }
         $u = Get-JupyterUrl; if ($u) { Write-Step "JupyterLab: $u" }
     }
+    $dash = @(Get-DashboardProcesses)
+    if ($dash.Count -gt 0) { Write-Step "Dashboard: running (PID $($dash[0].ProcessId)); see 'lab dashboard status' for the URL" }
     Show-Gpu
 
     $drive = Get-PSDrive -Name $Data.Substring(0, 1)
@@ -304,6 +310,104 @@ function Invoke-Run {
     }
     Push-Location $Root
     try { & $Py @pyArgs; $script:ExitCode = $LASTEXITCODE } finally { Pop-Location }
+}
+
+# ---- Dashboard (Streamlit, localhost only) ----------------------------------
+# A "dashboard process" is a lab process (exe inside DATA) whose command line names
+# this repository's dashboard\app.py AND streamlit. JupyterLab, its kernels and any
+# other Python never match, so `lab dashboard stop` cannot touch them.
+function Get-DashboardProcesses {
+    $marker = Join-Path $Root 'dashboard\app.py'
+    Get-LabProcesses | Where-Object {
+        $_.CommandLine -and
+        $_.CommandLine.IndexOf($marker, [System.StringComparison]::OrdinalIgnoreCase) -ge 0 -and
+        $_.CommandLine -match 'streamlit'
+    }
+}
+
+function Test-PortListening([int]$p) {
+    return [bool](Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue)
+}
+
+function Get-DashboardPort {
+    if ($PortSet) { return $Port }
+    return 8590
+}
+
+function Invoke-Dashboard {
+    Set-LabEnv
+    $sub = if ($Rest.Count -gt 0) { ([string]$Rest[0]).ToLower() } else { 'start' }
+    switch ($sub) {
+        'start'  { Start-Dashboard }
+        'stop'   { Stop-Dashboard }
+        'status' { Show-DashboardStatus }
+        default  { throw "Usage: lab dashboard [start|stop|status] [-Port 8590]" }
+    }
+}
+
+function Start-Dashboard {
+    if (-not (Test-Path $Py)) { throw "Lab environment not installed. Run: lab setup" }
+    $DashPort = Get-DashboardPort
+    $running = @(Get-DashboardProcesses)
+    if ($running.Count -gt 0) { Write-Step "Dashboard already running (PID $($running[0].ProcessId)): http://127.0.0.1:$DashPort"; return }
+    if (Test-PortListening $DashPort) {
+        Write-Warn "Port $DashPort is in use by something that is not the dashboard. Choose another: lab dashboard -Port 8591"
+        $script:ExitCode = 1; return
+    }
+    New-Item -ItemType Directory -Force -Path $Logs | Out-Null
+    # Streamlit: no usage statistics, no browser auto-open from Streamlit itself, localhost only.
+    $env:STREAMLIT_BROWSER_GATHER_USAGE_STATS = 'false'
+    $env:STREAMLIT_SERVER_HEADLESS = 'true'
+    $env:STREAMLIT_SERVER_ADDRESS = '127.0.0.1'
+    $app = Join-Path $Root 'dashboard\app.py'
+    $log = Join-Path $Logs 'dashboard.log'
+    # Same hidden-cmd launch as JupyterLab: the server does not inherit this console, so the caller may exit.
+    $cmdLine = "/d /c `"`"$Py`" -m streamlit run `"$app`" --server.port=$DashPort --server.address=127.0.0.1 > `"$log`" 2>&1`""
+    Write-Step "Starting the dashboard on http://127.0.0.1:$DashPort (localhost only). Hugging Face downloads: blocked"
+    $p = Start-Process -FilePath 'cmd.exe' -ArgumentList $cmdLine -WorkingDirectory $Root -WindowStyle Hidden -PassThru
+    for ($i = 0; $i -lt 60; $i++) {
+        Start-Sleep -Milliseconds 500
+        if ((Test-PortListening $DashPort) -or $p.HasExited) { break }
+    }
+    if (Test-PortListening $DashPort) {
+        Write-Step "Dashboard is up: http://127.0.0.1:$DashPort"
+        Write-Step "Log: $log   |   Stop it with: lab dashboard stop"
+        Start-Process "http://127.0.0.1:$DashPort"
+    } elseif ($p.HasExited) {
+        Write-Warn "The dashboard exited early. See $log"
+        $script:ExitCode = 1
+    } else {
+        Write-Warn "Dashboard launched but is not listening yet. Try: lab dashboard status"
+    }
+}
+
+function Stop-Dashboard {
+    $procs = @(Get-DashboardProcesses)
+    if ($procs.Count -eq 0) { Write-Step "The dashboard is not running. Nothing else was touched."; Show-Gpu; return }
+    Write-Step "Dashboard processes found: $($procs.Count)"
+    foreach ($p in $procs) {
+        try {
+            Stop-Process -Id $p.ProcessId -Force -ErrorAction Stop
+            Write-Host ("   stopped PID {0,-7} {1}" -f $p.ProcessId, $p.Name)
+        } catch { Write-Warn "could not stop PID $($p.ProcessId) ($($p.Name)): $_" }
+    }
+    for ($i = 0; $i -lt 20; $i++) { if (@(Get-DashboardProcesses).Count -eq 0) { break }; Start-Sleep -Milliseconds 500 }
+    $still = @(Get-DashboardProcesses)
+    if ($still.Count -eq 0) { Write-Step "Dashboard stopped. JupyterLab and every other lab process were left running." }
+    else { Write-Warn "$($still.Count) dashboard process(es) still running"; $script:ExitCode = 1 }
+    Show-Gpu
+}
+
+function Show-DashboardStatus {
+    $DashPort = Get-DashboardPort
+    $procs = @(Get-DashboardProcesses)
+    if ($procs.Count -eq 0) { Write-Step "Dashboard: not running. Start it with: lab dashboard" }
+    else {
+        Write-Step "Dashboard: running -> http://127.0.0.1:$DashPort"
+        foreach ($p in $procs) { Write-Host ("   PID {0,-7} {1,-20} {2,6} MB RAM" -f $p.ProcessId, $p.Name, [math]::Round($p.WorkingSetSize / 1MB)) }
+        if (-not (Test-PortListening $DashPort)) { Write-Warn "Process found but port $DashPort is not listening (still starting, or started with another -Port)." }
+    }
+    Show-Gpu
 }
 
 function Invoke-Shell {
@@ -340,6 +444,7 @@ switch ($Command) {
     'stop'        { Invoke-Stop }
     'status'      { Invoke-Status }
     'run'         { Invoke-Run }
+    'dashboard'   { Invoke-Dashboard }
     'shell'       { Invoke-Shell }
     'env'         { Invoke-Env }
     'remove-data' { Invoke-RemoveData }

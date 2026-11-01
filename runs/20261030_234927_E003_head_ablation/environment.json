@@ -1,0 +1,44 @@
+{
+  "timestamp_utc": "2026-10-31T06:49:27+00:00",
+  "python": "3.12.13 (main, Mar  3 2026, 15:01:35) [MSC v.1944 64 bit (AMD64)]",
+  "python_executable": "<LAB_DATA>\\venv\\Scripts\\python.exe",
+  "platform": "Windows-11-10.0.22631-SP0",
+  "lab_root": "<LAB_ROOT>",
+  "lab_data": "<LAB_DATA>",
+  "git": {
+    "commit": "01319e9ab9e639f6256c3f0de2dbd7048578db76",
+    "dirty": true
+  },
+  "uv_lock_sha256": "b83330659449452d34dac9f8899774cccf79c8837af15f8b57338c2bef99f65e",
+  "packages": {
+    "torch": "2.14.1+cu130",
+    "transformer-lens": "3.9.0",
+    "sae-lens": "6.54.12",
+    "transformers": "5.22.0",
+    "numpy": "2.5.4",
+    "plotly": "7.1.0",
+    "scikit-learn": "1.9.1",
+    "datasets": "5.1.0",
+    "huggingface-hub": "2.4.0",
+    "circuitsvis": "1.43.3"
+  },
+  "env_flags": {
+    "HF_HUB_OFFLINE": "1",
+    "HF_HOME": "<LAB_DATA>\\hf",
+    "LAB_ONLINE": "0",
+    "CUDA_VISIBLE_DEVICES": null,
+    "CUBLAS_WORKSPACE_CONFIG": ":4096:8"
+  },
+  "nvidia_driver": "621.01",
+  "torch": {
+    "version": "2.14.1+cu130",
+    "cuda_build": "13.0",
+    "cudnn": 92400,
+    "cuda_available": true
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 4070 SUPER",
+    "compute_capability": "8.9",
+    "total_memory_bytes": 12878086144
+  }
+}

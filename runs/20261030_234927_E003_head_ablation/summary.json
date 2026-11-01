@@ -1,0 +1,116 @@
+{
+  "finished_at": "2026-10-30T23:49:35",
+  "p_normal": 0.411365,
+  "p_sham": 0.411365,
+  "p_edited": 0.482404,
+  "change_pp": 7.1039,
+  "sham_identical_to_normal": true,
+  "direction": "increase",
+  "exceeds_threshold": true,
+  "matches_prediction_direction": false,
+  "top10_normal": [
+    [
+      " John",
+      0.4114
+    ],
+    [
+      " them",
+      0.2044
+    ],
+    [
+      " the",
+      0.1191
+    ],
+    [
+      " Mary",
+      0.0345
+    ],
+    [
+      " her",
+      0.0248
+    ],
+    [
+      " a",
+      0.0212
+    ],
+    [
+      " their",
+      0.0211
+    ],
+    [
+      " one",
+      0.0093
+    ],
+    [
+      " everyone",
+      0.0092
+    ],
+    [
+      " all",
+      0.009
+    ]
+  ],
+  "top10_edited": [
+    [
+      " John",
+      0.4824
+    ],
+    [
+      " them",
+      0.1493
+    ],
+    [
+      " the",
+      0.0996
+    ],
+    [
+      " Mary",
+      0.0451
+    ],
+    [
+      " her",
+      0.0257
+    ],
+    [
+      " a",
+      0.0216
+    ],
+    [
+      " their",
+      0.0163
+    ],
+    [
+      " one",
+      0.0101
+    ],
+    [
+      " all",
+      0.0061
+    ],
+    [
+      " each",
+      0.0059
+    ]
+  ],
+  "notebook_record_pct": {
+    "p_normal_pct": 41.14,
+    "p_sham_pct": 41.14,
+    "p_ablated_pct": 48.24,
+    "change_pp": 7.1
+  },
+  "reproduces_notebook_within_0.01pp": true,
+  "extra_layer5_sweep_change_pp": [
+    4.6314,
+    -1.4339,
+    -1.4427,
+    -2.1189,
+    0.2615,
+    3.0025,
+    -2.5038,
+    -1.881,
+    1.3792,
+    -10.1247,
+    7.1039,
+    -2.1132
+  ]
+}

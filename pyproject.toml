@@ -28,6 +28,7 @@ dependencies = [
 
     # Visualisation
     "plotly>=5.24",            # interactive figures saved as standalone HTML
+    "streamlit>=1.66,<2",      # local research dashboard (`lab dashboard`, localhost only)
 
     # Notebook interface (only runs after `lab start`)
     "jupyterlab>=4.2",

@@ -1,0 +1,24 @@
+{
+  "model": "gpt2",
+  "processing": true,
+  "prompt": "When Mary and John went to the store, Mary gave a drink to",
+  "target_token": " John",
+  "layer": 5,
+  "head": 10,
+  "hook": "blocks.5.attn.hook_z",
+  "edit": "set head output to zero at every position",
+  "control": "sham hook that returns its input unchanged",
+  "prediction_verbatim": "E003 pre-run prediction\nPrediction: John probability decreases\nReason: Not specified\nPractical effect threshold: 5 percentage points",
+  "notebook_record": {
+    "notebook": "notebooks/01_first_look_gpt2.ipynb",
+    "prediction_text": "E003 pre-run prediction\nPrediction: John probability decreases\nReason: Not specified\nPractical effect threshold: 5 percentage points",
+    "execution_count": 16,
+    "source": "import torch\n\nprompt = \"When Mary and John went to the store, Mary gave a drink to\"\ntokens = model.to_tokens(prompt)\njohn_id = model.to_single_token(\" John\")\n\nmodel.eval()\n\n# Control: an intervention that changes nothing\ndef sham(z, hook):\n    return z\n\n# Experiment: silence Layer 5, Head 10 at every position\ndef ablate_head(z, hook):\n    z = z.clone()\n    z[:, :, 10, :] = 0\n    return z\n\ndef probability(logits):\n    return logits[0, -1].softmax(dim=-1)[john_id].item()\n\nwith torch.no_grad():\n    normal = probability(model(tokens))\n\n    sham_result = probability(model.run_with_hooks(\n        tokens,\n        fwd_hooks=[(\"blocks.5.attn.hook_z\", sham)]\n    ))\n\n    ablated = probability(model.run_with_hooks(\n        tokens,\n        fwd_hooks=[(\"blocks.5.attn.hook_z\", ablate_head)]\n    ))\n\nprint(f\"Normal:       {normal:.2%}\")\nprint(f\"Sham control: {sham_result:.2%}\")\nprint(f\"Head disabled:{ablated:.2%}\")\nprint(f\"Change:       {(ablated - normal)*100:+.2f} percentage points\")",
+    "output": "Normal:       41.14%\nSham control: 41.14%\nHead disabled:48.24%\nChange:       +7.10 percentage points",
+    "p_normal_pct": 41.14,
+    "p_sham_pct": 41.14,
+    "p_ablated_pct": 48.24,
+    "change_pp": 7.1
+  },
+  "effect_threshold_pp": 5.0
+}

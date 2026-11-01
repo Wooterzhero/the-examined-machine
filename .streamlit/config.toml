@@ -1,0 +1,35 @@
+# Streamlit settings for the lab dashboard (`lab dashboard`). Local only.
+[server]
+address = "127.0.0.1"
+port = 8590
+headless = true
+fileWatcherType = "none"
+enableXsrfProtection = true
+
+[browser]
+gatherUsageStats = false
+serverAddress = "127.0.0.1"
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "full"
+
+# Dark Technical: Streamlit's own theme options carry the design system; dashboard/style.py adds a few lines of CSS.
+[theme]
+base = "dark"
+primaryColor = "#64C7D8"
+backgroundColor = "#0F141D"
+secondaryBackgroundColor = "#1B2532"
+textColor = "#F0F3F8"
+linkColor = "#64C7D8"
+borderColor = "#344153"
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "6px"
+font = "'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif"
+headingFont = "'Segoe UI Variable Display', 'Segoe UI', Inter, system-ui, sans-serif"
+codeFont = "'Cascadia Mono', Consolas, ui-monospace, monospace"
+
+[theme.sidebar]
+backgroundColor = "#141B26"
+secondaryBackgroundColor = "#1B2532"

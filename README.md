@@ -15,6 +15,16 @@ emotion-vs-neutral probing experiment with controls (E002). See
 | [E000](journal/E000_gpu_smoke_test.md) | GPU smoke test | CUDA OK, 66.8 TFLOPS bf16, VRAM released after stop |
 | [E001](journal/E001_induction_heads.md) | Reproduce induction heads in GPT-2 small | The five literature heads (L5H1, L5H5, L6H9, L7H2, L7H10) are the five strongest |
 | [E002](journal/E002_emotion_probe.md) | Emotional vs neutral sentences, linear probes by layer | Separable (0.98), but ~0.88 of it is vocabulary; contextual part emerges by layers 7–9 at the last token |
+| [E003](journal/E003_head_ablation.md) | Silence head L5H10 on one prompt, with a sham control | P(" John") rose 41.14% → 48.24% (+7.10 pp); the pre-run prediction said *decrease*. Notebook record and scripted reproduction agree |
+
+## The dashboard
+`lab dashboard` opens a local Streamlit app at http://127.0.0.1:8590 with four pages:
+**Home** (lab status, model, findings), **Model Explorer** (tokens, attention, embeddings,
+residual stream, logit lens, all measured live), **Experiment Explorer** (silence or scale one
+attention head for one forward pass, always next to a sham control) and **Findings** (E001–E003
+rebuilt from their run folders, journal text verbatim, observations and interpretations apart).
+The model loads only when you press *Load model* in the sidebar. `lab dashboard stop` ends the
+dashboard alone; JupyterLab keeps running. Every chart has a short *What am I looking at?* button.
 
 Hardware/software: Windows 11, RTX 4070 SUPER (12 GB), Python 3.12, PyTorch 2.14 (CUDA 13.0),
 TransformerLens 3.9, SAELens 6.54; exact versions in `uv.lock`.
@@ -28,6 +38,7 @@ Everything runs only when you start it. From any terminal in this folder:
 | `lab setup` | Installs Python 3.12 and all packages into `C:\Users\<you>\mi-lab-data` (first time, or to rebuild) |
 | `lab start` | Launches JupyterLab (localhost only) in your browser |
 | **`lab stop`** | **Terminates every lab process and frees GPU memory. Run this before gaming.** |
+| `lab dashboard` | Launches the research dashboard (localhost only) in your browser; `lab dashboard stop` / `status` |
 | `lab status` | Shows what's running, GPU memory, disk space, data-folder size |
 | `lab run experiments\E000_gpu_smoke_test.py` | Runs a script with the lab's Python |
 | `lab shell` | Opens a terminal with the lab environment active |
@@ -56,7 +67,9 @@ LAB\                           synced to OneDrive, git-tracked
 ├── lab.cmd / lab.ps1          the on/off switch
 ├── pyproject.toml             declared dependencies (what we need)
 ├── uv.lock                    exact versions + hashes (what we got) -> reproducible installs
-├── src\milab\                 shared code: paths, seeding, environment fingerprint, run logging
+├── src\milab\                 shared code: paths, seeding, environment fingerprint, run logging,
+│                              record readers, live-measurement and intervention helpers
+├── dashboard\                 the Streamlit app (`lab dashboard`): pages, charts, explanations
 ├── experiments\               E###_*.py, one script per experiment
 ├── notebooks\                 exploration (ideas, not evidence)
 ├── data\stimuli\              hand-built text datasets (small, versioned, never edited after use)
@@ -79,8 +92,9 @@ C:\Users\<you>\mi-lab-data\    NOT synced; everything here is regenerable
 
 ## Tests
 `lab run -m pytest` — checks the OneDrive guard, stimulus balance and lexicon
-rules, run logging, and (once the model is downloaded) an offline, deterministic
-GPT-2 forward pass.
+rules, run logging, (once the model is downloaded) an offline, deterministic
+GPT-2 forward pass, the record readers, the E003 reproduction against the
+notebook record, the sham control, and that each dashboard page renders.
 
 ## What is and isn't in this repository
 Tracked: code, docs, journal, the hand-built stimulus set (small, versioned by
