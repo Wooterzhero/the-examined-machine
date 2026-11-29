@@ -1,14 +1,51 @@
-# Interpretability Lab — a personal mechanistic interpretability laboratory
+# The Examined Machine
 
-Goal: look inside a small open-weight language model, study how it represents
-emotion concepts, then move to sparse autoencoders and causal interventions.
+*Working title. This project is a work in progress.*
+
+> "The unexamined life is not worth living." (Socrates)
+
+A personal lab for learning mechanistic interpretability: looking inside a small
+open-weight language model (GPT-2 small) to see how it represents concepts.
+The name is the aim: examine the machine, don't take it on trust.
+
+I'm a beginner, learning this field step by step and keeping the record public.
+
+## How this was made
+
+The lab's code and the experiments so far (E000 to E003) were built with heavy
+guidance from Claude, Anthropic's AI assistant. The commits are co-authored to
+match. I could not yet redo these experiments alone from a blank page, and
+working up to that is the point of this repository. The learning log marks every
+session as video/reading, with Claude, or solo.
+
+## Start here
+
+- [`journal/LEARNING_LOG.md`](journal/LEARNING_LOG.md): the journey. Every study session, with time spent and how the work was done.
+- [`journal/notes/`](journal/notes/): my notes, typed up from handwritten pages.
+- [`docs/glossary.md`](docs/glossary.md): plain-language definitions of the terms I've met so far.
+- [`journal/`](journal/): one write-up per experiment.
+
+## Inspirations
+
+- **[California Institute for Machine Consciousness](https://cimc.ai/) (CIMC).** An independent non-profit doing open-source research toward testable theories of consciousness, and treating the ethics as a research field of its own. The one I feel most aligned with.
+- **Am I?** A documentary directed by Milo Reed that follows researcher Cameron Berg as he asks whether AI systems could be conscious.
+- **Google DeepMind.** For its research, including work on understanding what happens inside models.
+
+*More to come here, including why each one matters to me.*
+
+## Goal and rules
+
+Goal: study how the model represents emotion concepts, then move to sparse
+autoencoders and causal interventions.
 Rigor rules: hypotheses are written before running, observations are kept
 separate from interpretations, and every run records exactly what produced it.
 
-**Status (2026-10-30):** environment installed and verified (E000); GPT-2 small
+**Status (2026-11-29):** environment installed and verified (E000); GPT-2 small
 pinned by commit hash; induction heads reproduced as a tool check (E001); first
-emotion-vs-neutral probing experiment with controls (E002). See
-`docs/MORNING_REPORT.md` for the current state and `journal/` for each experiment.
+emotion-vs-neutral probing experiment with controls (E002); one attention head
+silenced with a sham control (E003). Now working through the Neural Breakdown
+with AVB video series on the fundamentals; a steering experiment is being planned.
+`docs/MORNING_REPORT.md` is a snapshot from 2026-10-30.
 
 | Experiment | What | Result (one line) |
 |---|---|---|
