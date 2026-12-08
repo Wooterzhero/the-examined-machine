@@ -24,6 +24,7 @@ session as video/reading, with Claude, or solo.
 - [`journal/notes/`](journal/notes/): my notes, typed up from handwritten pages.
 - [`docs/glossary.md`](docs/glossary.md): plain-language definitions of the terms I've met so far.
 - [`journal/`](journal/): one write-up per experiment.
+- [`notebooks/0005.ipynb`](notebooks/0005.ipynb) and [`docs/notebook_0005_guide.html`](docs/notebook_0005_guide.html): the latest notebook and an annotated diagram of every cell (download the HTML file and open it in a browser).
 
 ## Inspirations
 
@@ -40,11 +41,19 @@ autoencoders and causal interventions.
 Rigor rules: hypotheses are written before running, observations are kept
 separate from interpretations, and every run records exactly what produced it.
 
-**Status (2026-11-29):** environment installed and verified (E000); GPT-2 small
+**Status (2026-12-07):** environment installed and verified (E000); GPT-2 small
 pinned by commit hash; induction heads reproduced as a tool check (E001); first
 emotion-vs-neutral probing experiment with controls (E002); one attention head
-silenced with a sham control (E003). Now working through the Neural Breakdown
-with AVB video series on the fundamentals; a steering experiment is being planned.
+silenced with a sham control (E003). Learning the fundamentals through the Neural
+Breakdown with AVB video series and guided notebooks; a steering experiment (E005) is being planned.
+
+**Latest (2026-12-07):** notebook 0005, a "valence compass". It builds a love − hate direction
+at layer 6 and scores words against it. In a test sentence, " adore" scored highest and
+" despise" lowest. Across 15 words I chose, all five negative words landed below every
+neutral word, but the positive words overlapped the neutral ones (group averages
++2.06 / −4.97 / −12.03). One direction, 15 words: exploration, not evidence yet.
+Typed by me, guided line by line by Claude.
+
 `docs/MORNING_REPORT.md` is a snapshot from 2026-10-30.
 
 | Experiment | What | Result (one line) |
