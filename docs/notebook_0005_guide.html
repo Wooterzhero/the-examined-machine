@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notebook 0005 · The valence compass, annotated</title>
+<style>
+  :root {
+    --board: #F6F5F1; --ink: #1F2937; --muted: #5B6472; --faint: #8A93A0; --rule: #DAD7CF;
+    --mi: #0B7A8C; --py: #9A6700; --llm: #6D4FD1; --math: #C2410C; --next: #6B7280;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background-color: var(--board);
+         background-image: radial-gradient(#D9D6CD 1px, transparent 1px); background-size: 22px 22px;
+         font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  code, pre { font-family: Consolas, "Cascadia Mono", ui-monospace, monospace; }
+  .hand { font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; }
+
+  /* top */
+  header.top { max-width: 1320px; margin: 0 auto; padding: 26px 20px 6px; }
+  header.top h1 { margin: 0 0 4px; font-size: 28px; font-weight: 700; }
+  header.top .sub { color: var(--muted); margin: 0 0 14px; }
+  .question { background: #fff; border: 1.5px solid var(--ink); border-radius: 10px; padding: 10px 14px;
+              max-width: 760px; box-shadow: 3px 3px 0 var(--ink); margin-bottom: 16px; }
+  .controls { position: sticky; top: 0; z-index: 10; background: rgba(246,245,241,.95); backdrop-filter: blur(4px);
+              max-width: 1320px; margin: 0 auto; padding: 8px 20px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+              border-bottom: 1px solid var(--rule); }
+  .controls .label { color: var(--muted); font-size: 13px; }
+  .chip { cursor: pointer; border: 1.5px solid var(--c); background: #fff; color: var(--c); border-radius: 999px;
+          padding: 3px 11px; font: 600 12.5px system-ui, sans-serif; }
+  .chip[aria-pressed="false"] { opacity: .35; text-decoration: line-through; }
+  .chip.plain { --c: var(--muted); font-weight: 500; }
+  .controls .hint { color: var(--faint); font-size: 12px; margin-left: 6px; }
+
+  /* board */
+  #board { position: relative; max-width: 1320px; margin: 0 auto; padding: 10px 20px 40px; }
+  #wires { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; overflow: visible; }
+  #wires .w { fill: none; stroke-width: 1.6; opacity: .75; transition: opacity .12s, stroke-width .12s; }
+  #wires circle.w { stroke: none; }
+  #wires .w.run { stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+  #wires.focus .w { opacity: .07; }
+  #wires.focus .w.on { opacity: 1; stroke-width: 2.6; }
+  .paper { position: absolute; z-index: 0; background: #fff; border: 1px solid #D4D1C8; border-radius: 6px;
+           box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+
+  .sec { position: relative; z-index: 1; display: flex; align-items: baseline; gap: 14px; margin: 34px 0 16px;
+         padding-bottom: 6px; border-bottom: 2px dashed #C9C5BA; }
+  .sec .hand { font-size: 24px; }
+  .sec { cursor: pointer; user-select: none; }
+  .sec::before { content: '▾'; color: var(--faint); font-size: 16px; width: 14px; transition: transform .15s; }
+  section.collapsed .sec::before { transform: rotate(-90deg); }
+  section.collapsed > :not(.sec) { display: none; }
+  .sec:hover .hand { text-decoration: underline dotted #C9C5BA; }
+  .sec .why { color: var(--muted); font-size: 14px; }
+
+  .row { position: relative; z-index: 1; display: grid;
+         grid-template-columns: minmax(230px, 330px) minmax(50px, 110px) minmax(360px, 1fr) 244px;
+         align-items: center; margin-bottom: 34px; }
+  .notes { grid-column: 1; display: flex; flex-direction: column; gap: 9px; }
+  .nbcol { grid-column: 3; position: relative; }
+
+  /* cell summaries: sticky notes to the right of each cell */
+  .summary { position: absolute; left: calc(100% + 34px); top: 50%; width: 210px; z-index: 2;
+             transform: translateY(-50%) rotate(.6deg); background: #FFF6CC; border: 1px solid #EADB8E;
+             border-radius: 4px; padding: 9px 11px 10px; box-shadow: 2px 3px 7px rgba(0,0,0,.09);
+             font-size: 12.5px; line-height: 1.4; }
+  .summary::before { content: ''; position: absolute; left: -34px; top: 50%; width: 30px; border-top: 2px dashed #B9B4A7; }
+  .summary .hand { display: block; font-size: 15px; margin-bottom: 5px; }
+  .summary dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; }
+  .summary dt { font-size: 9.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8A6D00; padding-top: 2px; }
+  .summary dd { margin: 0; }
+  .summary code { font-size: 11.5px; background: rgba(0,0,0,.05); padding: 0 2px; border-radius: 2px; }
+  .summary.todo { background: #F7F7F4; border-style: dashed; border-color: #C9C5BA; }
+  .summary.todo dt { color: var(--next); }
+
+  /* notes */
+  .note { --c: var(--ink); position: relative; background: #fff; border: 1px solid #E2DFD7; border-left: 4px solid var(--c);
+          border-radius: 6px; padding: 7px 10px 8px; box-shadow: 0 1px 2px rgba(0,0,0,.05); font-size: 13px; line-height: 1.45;
+          transition: box-shadow .12s; }
+  .note .tag { display: block; color: var(--c); font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+  .note b { display: block; font-size: 13.5px; margin-bottom: 1px; }
+  .note code { font-size: 12px; background: #F3F1EC; padding: 0 3px; border-radius: 3px; }
+  .note.on { box-shadow: 0 0 0 2px var(--c); }
+  .note svg { width: 100%; height: auto; display: block; margin-top: 6px; }
+  .note[data-cat="mi"] { --c: var(--mi); } .note[data-cat="py"] { --c: var(--py); }
+  .note[data-cat="llm"] { --c: var(--llm); } .note[data-cat="math"] { --c: var(--math); }
+  .note[data-cat="next"] { --c: var(--next); border-style: dashed; border-left-style: solid; background: #FBFAF7; }
+  .later { font-size: 10.5px; color: var(--faint); border: 1px solid #DDD; border-radius: 3px; padding: 0 3px; white-space: nowrap; }
+  body.hide-mi .note[data-cat="mi"], body.hide-py .note[data-cat="py"], body.hide-llm .note[data-cat="llm"],
+  body.hide-math .note[data-cat="math"], body.hide-py .cheat { display: none; }
+
+  /* notebook */
+  .tabbar { display: flex; align-items: flex-end; gap: 2px; border-bottom: 1px solid #E0E0E0; padding: 0 6px; }
+  .tabbar .tab { background: #fff; border: 1px solid #E0E0E0; border-bottom: none; border-top: 2px solid #1976D2;
+                 padding: 4px 12px; font-size: 12.5px; color: #333; border-radius: 3px 3px 0 0; }
+  .tabbar .file { color: var(--faint); font-size: 11.5px; margin-left: auto; padding-bottom: 4px; }
+  .cellname { font-size: 11px; color: var(--faint); margin: 0 0 3px 2px; letter-spacing: .02em; }
+  .cell { position: relative; }
+  .cell .src { margin: 0; background: #F5F5F5; border: 1px solid #E0E0E0; border-radius: 2px; padding: 6px 10px;
+               font-size: 13.5px; line-height: 1.9; white-space: pre-wrap; word-break: break-word; color: #1F2937; }
+  .cell .out { margin: 0; padding: 6px 10px 2px; font-size: 13px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; color: #222; }
+  .cell.empty .src { min-height: 38px; background: #FAFAFA; border-style: dashed; }
+  .kw { color: #008000; font-weight: 700; } .bi { color: #008000; } .st { color: #BA2121; } .nu { color: #080; }
+  .t { border-radius: 2px; transition: outline .1s; white-space: nowrap; }
+  .t.on { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+  /* cheat sheet */
+  .cheat { position: relative; z-index: 1; background: #fff; border: 1px solid #E2DFD7; border-left: 4px solid var(--py);
+           border-radius: 8px; padding: 14px 16px; }
+  .cheat ol { margin: 0 0 12px; padding-left: 20px; }
+  .cheat table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .cheat th { text-align: left; color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+              padding: 5px 8px; border-bottom: 1px solid var(--rule); }
+  .cheat td { padding: 6px 8px; border-bottom: 1px solid #EEECE6; vertical-align: top; }
+  .cheat td:first-child { white-space: nowrap; } .cheat td:first-child code { color: var(--py); font-weight: 600; }
+  .cheat td:last-child { color: var(--muted); }
+  footer { color: var(--faint); font-size: 12px; margin-top: 28px; }
+
+  @media (max-width: 940px) {
+    .row { grid-template-columns: minmax(210px, 300px) minmax(40px, 90px) minmax(330px, 1fr); }
+    .summary { position: static; transform: none; width: auto; margin-top: 10px; }
+    .summary::before { display: none; }
+  }
+  @media (max-width: 680px) {
+    .row { grid-template-columns: 1fr; }
+    .nbcol { grid-column: 1; grid-row: 1; margin-bottom: 10px; }
+    .notes { grid-row: 2; }
+    #wires { display: none; }
+    .controls .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1 class="hand">Notebook 0005 · the valence compass</h1>
+  <p class="sub">Your notebook on the right, notes on the left, each arrow pointing at the exact piece it explains.</p>
+  <div class="question"><b>The question:</b> does GPT-2 keep a "good feeling ↔ bad feeling" direction inside its numbers, and can you read it off <i>any</i> word, not just "love" and "hate"? (How good or bad a feeling is = its <b>valence</b>.)</div>
+</header>
+
+<div class="controls" role="group" aria-label="Lenses">
+  <span class="label">Lenses:</span>
+  <button class="chip" style="--c:var(--mi)" data-lens="mi" aria-pressed="true">Mech interp</button>
+  <button class="chip" style="--c:var(--py)" data-lens="py" aria-pressed="true">Python</button>
+  <button class="chip" style="--c:var(--llm)" data-lens="llm" aria-pressed="true">LLMs</button>
+  <button class="chip" style="--c:var(--math)" data-lens="math" aria-pressed="true">Math</button>
+  <button class="chip plain" id="all">Show all</button>
+  <span class="hint">Hover a note to trace its arrow, or hover highlighted code to find its notes. Click a lens to hide it.</span>
+</div>
+
+<div id="board">
+<svg id="wires" aria-hidden="true"></svg>
+
+<!-- =============================== SET UP =============================== -->
+<section data-sec>
+  <h2 class="sec"><span class="hand">Set up</span><span class="why">load GPT-2 and learn its size, so you know where you can look</span></h2>
+
+  <div class="row">
+    <div class="notes"></div>
+    <div class="nbcol"><div class="tabbar"><span class="tab">0005.ipynb</span><span class="file">notebooks/0005.ipynb</span></div></div>
+  </div>
+
+  <div class="row">
+    <div class="notes">
+      <div class="note" data-cat="py" data-to="a1"><span class="tag">Python</span><b>Open your own toolbox</b>Takes the <code>models</code> file out of your lab's package <code>milab</code> (in <code>src/milab</code>). One line here instead of ~30 lines of loading code.</div>
+      <div class="note" data-cat="py" data-to="a2"><span class="tag">Python</span><b>Catch two results</b><code>load_gpt2</code> hands back two things; this names them, in order. <code>pin</code> records exactly which GPT-2 download was used, so results can be repeated.</div>
+      <div class="note" data-cat="py" data-to="a3"><span class="tag">Python</span><b>Brackets = run it now</b>Empty brackets: no settings given, use the defaults.</div>
+      <div class="note" data-cat="math" data-to="a4"><span class="tag">Math</span><b>148 tables of numbers</b>The model's 124 million learned numbers (weights) are stored as 148 tables.</div>
+      <div class="note" data-cat="llm" data-to="a5"><span class="tag">LLMs</span><b>GPT-2 small</b>OpenAI's 2019 model. Loaded offline from your DATA folder; nothing was downloaded.</div>
+      <div class="note" data-cat="mi" data-to="a6"><span class="tag">Mech interp</span><b>The "hooked" version</b>GPT-2 rebuilt with named spots (hooks) where you can read or change the numbers mid-run. Every later cell relies on them.</div>
+    </div>
+    <div class="nbcol">
+      <div class="cellname">Load the model</div>
+      <div class="cell" id="cell-A">
+<pre class="src"><span class="t" id="a1"><span class="kw">from</span> milab <span class="kw">import</span> models</span>
+<span class="t" id="a2">model, pin =</span> models.load_gpt2<span class="t" id="a3">()</span></pre>
+<pre class="out">Loading weights: <span class="t" id="a4">0/148</span> …
+Loaded pretrained model <span class="t" id="a5">gpt2</span> into <span class="t" id="a6">HookedTransformer</span></pre>
+      </div>
+      <aside class="summary"><span class="hand">In short</span><dl>
+        <dt>What</dt><dd>Load GPT-2 small, the "hooked" version, onto your graphics card.</dd>
+        <dt>Why</dt><dd>You can only study numbers you can reach; hooks let you reach inside.</dd>
+        <dt>Next</dt><dd>Check how big it is, so you know where to look.</dd>
+      </dl></aside>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="notes">
+      <div class="note" data-cat="py" data-to="b1"><span class="tag">Python</span><b>Read dots like a folder path</b>Big to small: the model → its settings sheet (<code>cfg</code>) → number of layers. No brackets at the end: a stored fact, not an action.</div>
+      <div class="note" data-cat="py" data-to="b2"><span class="tag">Python</span><b>Why <code>print</code> twice</b>A cell only shows its last line by itself. <code>print</code> makes both appear.</div>
+      <div class="note" data-cat="math" data-to="b3"><span class="tag">Math</span><b>768 = vector length</b>Each token becomes a list of 768 numbers: an arrow in a space with 768 directions. We can only draw 2, but the maths is the same.</div>
+      <div class="note" data-cat="llm" data-to="b4"><span class="tag">LLMs</span><b>12 blocks</b>The text is processed in 12 steps, one after another.</div>
+      <div class="note" data-cat="llm" data-to="b5"><span class="tag">LLMs</span><b>768 wide</b>Each token's running notes (the <b style="display:inline">residual stream</b>) are 768 numbers. Every block reads them and adds to them.</div>
+      <div class="note" data-cat="mi" data-to="cell-B"><span class="tag">Mech interp</span><b>Your map</b>12 depths × 768 directions. Later you'll look in the middle: block 6.</div>
+    </div>
+    <div class="nbcol">
+      <div class="cellname">Check the model's size</div>
+      <div class="cell" id="cell-B">
+<pre class="src"><span class="bi">print</span>(<span class="t" id="b1">model.cfg.n_layers</span>)
+<span class="t" id="b2"><span class="bi">print</span></span>(model.cfg.<span class="t" id="b3">d_model</span>)</pre>
+<pre class="out"><span class="t" id="b4">12</span>
+<span class="t" id="b5">768</span></pre>
+      </div>
+      <aside class="summary"><span class="hand">In short</span><dl>
+        <dt>What</dt><dd>Read two settings: how many blocks, and how wide each token's notes are.</dd>
+        <dt>Why</dt><dd>Know the space you're searching: 12 deep, 768 wide.</dd>
+        <dt>Next</dt><dd>Look at the words you'll build the compass from.</dd>
+      </dl></aside>
+    </div>
+  </div>
+</section>
+
+<!-- =============================== TOKENS =============================== -->
+<section data-sec>
+  <h2 class="sec"><span class="hand">Look at the tokens</span><span class="why">check exactly what the model sees before measuring anything</span></h2>
+
+  <div class="row">
+    <div class="notes">
+      <div class="note" data-cat="py" data-to="c0"><span class="tag">Python</span><b>Read inside-out</b>Brackets inside brackets: the inner part runs first, then <code>print</code> shows its result.</div>
+      <div class="note" data-cat="py" data-to="c1"><span class="tag">Python</span><b>A method</b>An action the model knows how to do. This one chops text into tokens and shows them as text.</div>
+      <div class="note" data-cat="py" data-to="c2"><span class="tag">Python</span><b>A string</b>Quotes make text. The space inside is on purpose: it's part of the word.</div>
+      <div class="note" data-cat="py" data-to="c3"><span class="tag">Python</span><b>A list</b>Square brackets with commas: items kept in order.</div>
+      <div class="note" data-cat="llm" data-to="c4"><span class="tag">LLMs</span><b>The start token (BOS)</b>Added at the front by TransformerLens. It sits at position 0, because counting starts at 0.</div>
+      <div class="note" data-cat="llm" data-to="c5"><span class="tag">LLMs</span><b>One token, space included</b><code>' love'</code> and <code>'love'</code> are different tokens. Words in the middle of a sentence carry the space.</div>
+      <div class="note" data-cat="mi" data-to="cell-C"><span class="tag">Mech interp</span><b>Why check</b>One token = one clean arrow to compare. If the word split, you'd have to guess which piece holds the meaning.</div>
+    </div>
+    <div class="nbcol">
+      <div class="cellname">Are "love" and "hate" single tokens?</div>
+      <div class="cell" id="cell-C">
+<pre class="src"><span class="t" id="c0"><span class="bi">print</span>(</span>model.<span class="t" id="c1">to_str_tokens</span>(<span class="t" id="c2"><span class="st">" love"</span></span>))
+<span class="bi">print</span>(model.to_str_tokens(<span class="st">" hate"</span>))</pre>
+<pre class="out"><span class="t" id="c3">[</span><span class="t" id="c4">'&lt;|endoftext|&gt;'</span>, <span class="t" id="c5">' love'</span>]
+['&lt;|endoftext|&gt;', ' hate']</pre>
+      </div>
+      <aside class="summary"><span class="hand">In short</span><dl>
+        <dt>What</dt><dd>See how " love" and " hate" get chopped into tokens.</dd>
+        <dt>Why</dt><dd>One token each means one clean arrow each to compare.</dd>
+        <dt>Next</dt><dd>Both are single tokens, so they're safe to use. Now check the test sentence.</dd>
+      </dl></aside>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="notes">
+      <div class="note" data-cat="py" data-to="d1"><span class="tag">Python</span><b>Same pattern, new text</b>Exactly the line from the cell above. Once you can read one, you can read its copies.</div>
+      <div class="note" data-cat="math" data-to="d2"><span class="tag">Math</span><b>9 positions</b>Numbered 0 to 8. The start token is 0.</div>
+      <div class="note" data-cat="mi" data-to="d4 d6"><span class="tag">Mech interp</span><b>Warm word, cold word</b>" adore" and " despise" aren't the words the compass was built from. That's the test: does it still work on them?</div>
+      <div class="note" data-cat="llm" data-to="d6"><span class="tag">LLMs</span><b>" despise" stayed whole</b>You wondered if it would split. Common words keep one token; rare words get split into pieces.</div>
+      <div class="note" data-cat="mi" data-to="d3 d5"><span class="tag">Mech interp</span><b>Two " I"s</b>A question for later: do they read the same on the compass?</div>
+    </div>
+    <div class="nbcol">
+      <div class="cellname">Tokenise the test sentence</div>
+      <div class="cell" id="cell-D">
+<pre class="src"><span class="t" id="d1"><span class="bi">print</span>(model.to_str_tokens(</span><span class="st">" I adore my dog but I despise rain"</span>))</pre>
+<pre class="out">[<span class="t" id="d2">'&lt;|endoftext|&gt;'</span>, <span class="t" id="d3">' I'</span>, <span class="t" id="d4">' adore'</span>, ' my', ' dog', ' but', <span class="t" id="d5">' I'</span>, <span class="t" id="d6">' despise'</span>, ' rain']</pre>
+      </div>
+      <aside class="summary"><span class="hand">In short</span><dl>
+        <dt>What</dt><dd>Chop the test sentence into tokens.</dd>
+        <dt>Why</dt><dd>Know every word's position before measuring it. " adore" and " despise" will test the compass later.</dd>
+        <dt>Next</dt><dd>Build the compass from " love" and " hate".</dd>
+      </dl></aside>
+    </div>
+  </div>
+</section>
+
+<!-- =============================== COMPASS =============================== -->
+<section data-sec>
+  <h2 class="sec"><span class="hand">Build the compass</span><span class="why">turn "love minus hate" into a needle you can hold against any word</span></h2>
+
+  <div class="row">
+    <div class="notes">
+      <div class="note" data-cat="py" data-to="e1"><span class="tag">Python</span><b><code>_</code> means "don't need it"</b><code>run_with_cache</code> returns two things: next-word scores and the cache. You keep only the cache.</div>
+      <div class="note" data-cat="llm" data-to="e2"><span class="tag">LLMs</span><b>Run once, save everything</b>Runs the model on the text and saves the numbers at every named spot. That saved copy is the <b style="display:inline">cache</b>.</div>
+      <div class="note" data-cat="py" data-to="e3"><span class="tag">Python</span><b>Name it once, reuse it</b>No typos, and changing this one line moves the whole experiment to another layer.</div>
+      <div class="note" data-cat="llm" data-to="e4"><span class="tag">LLMs</span><b>Where you look</b>Each token's notes as they enter block 6, after blocks 0–5 have added to them. The middle is a common first place to look for meaning (a starting guess, not a rule).</div>
+      <div class="note" data-cat="py" data-to="e5"><span class="tag">Python</span><b>Look it up</b><code>name[...]</code> fetches the numbers saved at that spot. Shape <code>[1, 2, 768]</code>: 1 text, 2 tokens, 768 numbers each.</div>
+      <div class="note" data-cat="py" data-to="e6"><span class="tag">Python</span><b>Pick one row</b>Text 0, token −1 (negative counts from the end, so the last token: " love"). Shape becomes <code>[768]</code>.
+        <svg viewBox="0 0 300 132" role="img" aria-label="A block of 2 rows of 768 numbers; [0, -1] picks the bottom row">
+          <text x="0" y="22" fill="#8A93A0" font-size="11">start</text>
+          <g fill="#E5E7EB"><rect x="46" y="10" width="14" height="18" rx="2"/><rect x="63" y="10" width="14" height="18" rx="2"/><rect x="80" y="10" width="14" height="18" rx="2"/><rect x="97" y="10" width="14" height="18" rx="2"/><rect x="114" y="10" width="14" height="18" rx="2"/><rect x="151" y="10" width="14" height="18" rx="2"/></g>
+          <text x="0" y="48" fill="#9A6700" font-size="11">' love'</text>
+          <g fill="rgba(154,103,0,.45)"><rect x="46" y="36" width="14" height="18" rx="2"/><rect x="63" y="36" width="14" height="18" rx="2"/><rect x="80" y="36" width="14" height="18" rx="2"/><rect x="97" y="36" width="14" height="18" rx="2"/><rect x="114" y="36" width="14" height="18" rx="2"/><rect x="151" y="36" width="14" height="18" rx="2"/></g>
+          <text x="133" y="24" fill="#8A93A0" font-size="12">…</text><text x="133" y="50" fill="#8A93A0" font-size="12">…</text>
+          <text x="174" y="28" fill="#8A93A0" font-size="10.5">[1, 2, 768]</text>
+          <text x="174" y="42" fill="#8A93A0" font-size="10.5">768 per row</text>
+          <line x1="105" y1="60" x2="105" y2="84" stroke="#9A6700" stroke-width="1.5"/><path d="M100,80 L105,89 L110,80 z" fill="#9A6700"/>
+          <text x="116" y="80" fill="#9A6700" font-size="11.5">[0, -1]</text>
+          <g fill="rgba(154,103,0,.45)"><rect x="46" y="96" width="14" height="18" rx="2"/><rect x="63" y="96" width="14" height="18" rx="2"/><rect x="80" y="96" width="14" height="18" rx="2"/><rect x="97" y="96" width="14" height="18" rx="2"/><rect x="114" y="96" width="14" height="18" rx="2"/><rect x="151" y="96" width="14" height="18" rx="2"/></g>
+          <text x="133" y="110" fill="#8A93A0" font-size="12">…</text>
+          <text x="174" y="110" fill="#1F2937" font-size="11">love_vec · [768]</text>
+        </svg>
+      </div>
+      <div class="note" data-cat="mi" data-to="e7"><span class="tag">Mech interp</span><b>Your compass needle</b>What " love" and " hate" share cancels out; what differs stays: roughly, good vs bad feeling. Catch: one word pair also carries "love-only" stuff, which is why E005 has controls.</div>
+      <div class="note" data-cat="math" data-to="e8"><span class="tag">Math</span><b>Vector subtraction</b>Number by number. <code>love − hate</code> is the arrow from hate's tip to love's tip.
+        <svg viewBox="0 0 260 140" role="img" aria-label="Arrows love_vec and hate_vec from a shared start; direction runs from hate's tip to love's tip">
+          <defs>
+            <marker id="sk1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker>
+            <marker id="sk2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9CA3AF"/></marker>
+            <marker id="sk3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C2410C"/></marker>
+          </defs>
+          <circle cx="20" cy="125" r="2.5" fill="#8A93A0"/>
+          <line x1="20" y1="125" x2="112" y2="22" stroke="#374151" stroke-width="2" marker-end="url(#sk1)"/>
+          <text x="98" y="16" fill="#374151" font-size="11.5" text-anchor="end">love_vec</text>
+          <line x1="20" y1="125" x2="222" y2="98" stroke="#9CA3AF" stroke-width="2" marker-end="url(#sk2)"/>
+          <text x="168" y="128" fill="#6B7280" font-size="11.5">hate_vec</text>
+          <line x1="222" y1="98" x2="116" y2="25" stroke="#C2410C" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#sk3)"/>
+          <text x="178" y="50" fill="#C2410C" font-size="11.5">direction</text>
+          <text x="178" y="64" fill="#C2410C" font-size="10.5">length 41.36</text>
+        </svg>
+      </div>
+      <div class="note" data-cat="math" data-to="e11"><span class="tag">Math</span><b>Shape [768]</b>One list of 768 numbers: the same size as one token's notes.</div>
+      <div class="note" data-cat="math" data-to="e12"><span class="tag">Math</span><b>Length (the norm)</b>√(x² + y² + …) over all 768 numbers. The needle is 41.36 long.</div>
+      <div class="note" data-cat="llm" data-to="e13"><span class="tag">LLMs</span><b>On the graphics card</b><code>cuda:0</code> = your first GPU. The numbers live there, which is why runs are fast.</div>
+    </div>
+    <div class="nbcol">
+      <div class="cellname">Build the love − hate direction</div>
+      <div class="cell" id="cell-E">
+<pre class="src"><span class="t" id="e1">_,</span> cache_love = model.<span class="t" id="e2">run_with_cache</span>(<span class="st">" love"</span>)
+_, cache_hate = model.run_with_cache(<span class="st">" hate"</span>)
+
+<span class="t" id="e3">hook_name =</span> <span class="t" id="e4"><span class="st">"blocks.6.hook_resid_pre"</span></span>
+love_vec = <span class="t" id="e5">cache_love[hook_name]</span><span class="t" id="e6">[<span class="nu">0</span>, -<span class="nu">1</span>]</span>
+hate_vec = cache_hate[hook_name][<span class="nu">0</span>, -<span class="nu">1</span>]
+
+<span class="t" id="e7">direction</span> = <span class="t" id="e8">love_vec - hate_vec</span>
+<span class="bi">print</span>(direction.shape, direction.norm())</pre>
+<pre class="out">torch.Size(<span class="t" id="e11">[768]</span>) tensor(<span class="t" id="e12">41.3628</span>, device=<span class="t" id="e13">'cuda:0'</span>)</pre>
+      </div>
+      <aside class="summary"><span class="hand">In short</span><dl>
+        <dt>What</dt><dd>Run " love" and " hate" through the model, take each word's 768 numbers at block 6, and subtract.</dd>
+        <dt>Why</dt><dd>What the words share cancels out; the difference is a love-vs-hate needle.</dd>
+        <dt>Next</dt><dd>The needle is 41.36 long. Big or small? Compare it with a real word's arrow.</dd>
+      </dl></aside>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="notes">
+      <div class="note" data-cat="py" data-to="f1"><span class="tag">Python</span><b>Keep every token</b><code>[0]</code> picks text 0 only, so both tokens stay: shape <code>[2, 768]</code>.</div>
+      <div class="note" data-cat="py" data-to="f2"><span class="tag">Python</span><b>Measure each row</b><code>dim=-1</code> is a named setting: measure along the last axis (the 768 numbers). One length per token comes out.</div>
+      <div class="note" data-cat="llm" data-to="f3"><span class="tag">LLMs</span><b>The start token is huge</b>A known GPT-2 quirk: the model seems to use it as a parking spot <span class="later">later: "attention sink"</span>. Keep it out of comparisons.</div>
+      <div class="note" data-cat="math" data-to="f4"><span class="tag">Math</span><b>About half</b>Needle 41.36 ÷ " love" 79.13 ≈ 0.52.
+        <svg viewBox="0 0 300 78" role="img" aria-label="Lengths on one scale: start token 3026, love 79, direction 41">
+          <text x="0" y="16" fill="#5B6472" font-size="11">start</text><rect x="62" y="6" width="190" height="13" rx="2" fill="#9CA3AF"/><text x="258" y="17" fill="#1F2937" font-size="11">3026</text>
+          <text x="0" y="42" fill="#5B6472" font-size="11">' love'</text><rect x="62" y="32" width="5" height="13" rx="1" fill="#374151"/><text x="74" y="43" fill="#1F2937" font-size="11">79</text>
+          <text x="0" y="68" fill="#5B6472" font-size="11">needle</text><rect x="62" y="58" width="2.6" height="13" rx="1" fill="#C2410C"/><text x="70" y="69" fill="#C2410C" font-size="11">41</text>
+        </svg>
+      </div>
+      <div class="note" data-cat="mi" data-to="f4"><span class="tag">Mech interp</span><b>Size check before steering</b>Adding the needle 5 times over would swamp the word's own notes and break the text. That's why your plan tests strengths 0.25 to 2.</div>
+    </div>
+    <div class="nbcol">
+      <div class="cellname">How long are the arrows?</div>
+      <div class="cell" id="cell-F">
+<pre class="src"><span class="bi">print</span>(cache_love[hook_name]<span class="t" id="f1">[<span class="nu">0</span>]</span><span class="t" id="f2">.norm(dim=-<span class="nu">1</span>)</span>)</pre>
+<pre class="out">tensor([<span class="t" id="f3">3026.0984</span>,   <span class="t" id="f4">79.1256</span>], device='cuda:0')</pre>
+      </div>
+      <aside class="summary"><span class="hand">In short</span><dl>
+        <dt>What</dt><dd>Measure how long each token's arrow is in the " love" run.</dd>
+        <dt>Why</dt><dd>A size check: how big is the needle next to a real word?</dd>
+        <dt>Next</dt><dd>It's about half a word's length, so steering must stay gentle, and the start token stays out. Now shrink the needle to length 1.</dd>
+      </dl></aside>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="notes">
+      <div class="note" data-cat="mi" data-to="g1"><span class="tag">Mech interp</span><b>Your measuring stick</b>Next you hold it against every word and read how far each one points toward "love".</div>
+      <div class="note" data-cat="math" data-to="g1"><span class="tag">Math</span><b>Unit vector</b>Divide an arrow by its own length: length 1, same direction. Scores then aren't inflated by the needle's own length (41).</div>
+      <div class="note" data-cat="py" data-to="g2"><span class="tag">Python</span><b>One number divides all 768</b>A list ÷ a single number divides every entry <span class="later">later: "broadcasting"</span>.</div>
+      <div class="note" data-cat="py" data-to="g3"><span class="tag">Python</span><b>A check line</b>You expect 1; the code confirms it. Printing to verify each step is a good habit.</div>
+      <div class="note" data-cat="math" data-to="g4"><span class="tag">Math</span><b>Same way, length 1</b>
+        <svg viewBox="0 0 300 62" role="img" aria-label="A long direction arrow and a short unit arrow pointing the same way">
+          <defs>
+            <marker id="sk4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C2410C"/></marker>
+            <marker id="sk5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A8C"/></marker>
+          </defs>
+          <line x1="4" y1="22" x2="170" y2="8" stroke="#C2410C" stroke-width="2" marker-end="url(#sk4)"/>
+          <text x="178" y="14" fill="#C2410C" font-size="11">direction · 41.36</text>
+          <line x1="4" y1="52" x2="40" y2="49" stroke="#0B7A8C" stroke-width="2" marker-end="url(#sk5)"/>
+          <text x="50" y="54" fill="#0B7A8C" font-size="11">unit · 1 (not to scale)</text>
+        </svg>
+      </div>
+    </div>
+    <div class="nbcol">
+      <div class="cellname">Make the unit needle</div>
+      <div class="cell" id="cell-G">
+<pre class="src"><span class="t" id="g1">unit</span> = direction <span class="t" id="g2">/ direction.norm()</span>
+<span class="t" id="g3"><span class="bi">print</span>(unit.norm())</span></pre>
+<pre class="out">tensor(<span class="t" id="g4">1.0000</span>, device='cuda:0')</pre>
+      </div>
+      <aside class="summary"><span class="hand">In short</span><dl>
+        <dt>What</dt><dd>Shrink the direction to length 1, still pointing the same way.</dd>
+        <dt>Why</dt><dd>A standard measuring stick, so scores aren't inflated by the needle's own length.</dd>
+        <dt>Next</dt><dd>Hold it against every word in the test sentence.</dd>
+      </dl></aside>
+    </div>
+  </div>
+</section>
+
+<!-- =============================== NEXT =============================== -->
+<section data-sec>
+  <h2 class="sec"><span class="hand">Use the compass</span><span class="why">measure the test sentence with the needle (filled in as you go)</span></h2>
+
+  <div class="row">
+    <div class="notes">
+      <div class="note" data-cat="py" data-to="h1"><span class="tag">Python</span><b>Same pattern as before</b>Exactly the <code>cache_love</code> line, with the whole sentence. Keep the cache, throw away the next-word scores.</div>
+      <div class="note" data-cat="llm" data-to="h2"><span class="tag">LLMs</span><b>Same text, same tokens</b>The leading space keeps the tokens identical to the ones you saw in the tokenise cell.</div>
+      <div class="note" data-cat="math" data-to="h5"><span class="tag">Math</span><b>One arrow per word</b><code>sent_vecs</code> = "sentence vectors": a row of 768 numbers for each token. These are what the needle will score.</div>
+      <div class="note" data-cat="mi" data-to="h3"><span class="tag">Mech interp</span><b>Same spot as the needle</b>Reusing <code>hook_name</code> means block 6 again. A compass only reads fairly where it was built.</div>
+      <div class="note" data-cat="py" data-to="h4"><span class="tag">Python</span><b>Keep every token</b><code>[0]</code> = text 0, all tokens. No <code>-1</code> this time: you want every word, not only the last.</div>
+      <div class="note" data-cat="py" data-to="h6"><span class="tag">Python</span><b>Check before using</b>Print the shape first. A wrong shape caught here can't spoil the next step.</div>
+      <div class="note" data-cat="math" data-to="h7"><span class="tag">Math</span><b>9 rows × 768 (you guessed it)</b>One row per token (start + 8 words), each 768 wide. 768 is each token's notes, not the whole model (~124 million numbers).</div>
+    </div>
+    <div class="nbcol">
+      <div class="cellname">Get the sentence's arrows</div>
+      <div class="cell" id="cell-H">
+<pre class="src"><span class="t" id="h1">_, cache_sent =</span> model.run_with_cache(<span class="t" id="h2"><span class="st">" I adore my dog but I despise rain"</span></span>)
+<span class="t" id="h5">sent_vecs</span> = cache_sent[<span class="t" id="h3">hook_name</span>]<span class="t" id="h4">[<span class="nu">0</span>]</span>
+<span class="bi">print</span>(sent_vecs<span class="t" id="h6">.shape</span>)</pre>
+<pre class="out">torch.Size(<span class="t" id="h7">[9, 768]</span>)</pre>
+      </div>
+      <aside class="summary"><span class="hand">In short</span><dl>
+        <dt>What</dt><dd>Run the test sentence and keep every token's 768 numbers at block 6.</dd>
+        <dt>Why</dt><dd>These are the arrows the needle will measure. Same spot keeps the reading fair.</dd>
+        <dt>Next</dt><dd>Score each row against <code>unit</code> with the dot product.</dd>
+      </dl></aside>
+    </div>
+  </div>
+  <div class="row">
+    <div class="notes">
+      <div class="note" data-cat="py" data-to="i1"><span class="tag">Python</span><b>Name the result</b><code>scores</code> holds one number per token.</div>
+      <div class="note" data-cat="py" data-to="i2"><span class="tag">Python</span><b>The <code>@</code> sign</b>Python's symbol for "multiply and add up" between lists of numbers (matrix multiply).</div>
+      <div class="note" data-cat="math" data-to="i2"><span class="tag">Math</span><b>9 dot products at once</b>Grid <code>[9, 768]</code> @ needle <code>[768]</code>: each row is dotted with the needle, giving 9 numbers.</div>
+      <div class="note" data-cat="mi" data-to="i3"><span class="tag">Mech interp</span><b>Reading the compass</b>Because <code>unit</code> has length 1, each score is how far that word reaches along love − hate. Compare words with each other.</div>
+      <div class="note" data-cat="math" data-to="i4"><span class="tag">Math</span><b>Shape [9]</b>One score per token (you got there). The dot product used up the 768 and kept the 9.</div>
+      <div class="note" data-cat="llm" data-to="i5"><span class="tag">LLMs</span><b>Start token again</b>−199 is the huge start token. Ignore it.</div>
+      <div class="note" data-cat="mi" data-to="i7 i9"><span class="tag">Mech interp</span><b>Your prediction held</b>" adore" is highest (+9.06), " despise" lowest (−12.69), and the compass was never built from either word.</div>
+      <div class="note" data-cat="mi" data-to="i6 i8"><span class="tag">Mech interp</span><b>Two " I"s, two scores</b>−3.17 vs −0.48. Each token's notes carry the words before it, so context changes the reading.</div>
+      <div class="note" data-cat="mi" data-to="i10"><span class="tag">Mech interp</span><b>Gloomy rain, or spill-over?</b>" rain" is −9.92. Is rain itself negative, or is " despise" leaking in? One sentence can't tell. Try " I love rain".</div>
+    </div>
+    <div class="nbcol">
+      <div class="cellname">Score each word against the needle</div>
+      <div class="cell" id="cell-I">
+<pre class="src"><span class="t" id="i1">scores</span> = sent_vecs <span class="t" id="i2">@</span> <span class="t" id="i3">unit</span>
+<span class="bi">print</span>(scores)</pre>
+<pre class="out"><span class="t" id="i4">tensor(</span>[<span class="t" id="i5">-199.3268</span>,   <span class="t" id="i6">-3.1712</span>,    <span class="t" id="i7">9.0627</span>,    2.9988,    2.4364,   -2.0701,
+          <span class="t" id="i8">-0.4831</span>,  <span class="t" id="i9">-12.6897</span>,   <span class="t" id="i10">-9.9223</span>], device='cuda:0')</pre>
+      </div>
+      <aside class="summary"><span class="hand">In short</span><dl>
+        <dt>What</dt><dd>One compass score per token: the dot product with <code>unit</code>.</dd>
+        <dt>Why</dt><dd>See if warm words lean toward "love" and cold words away, even words the compass wasn't built from.</dd>
+        <dt>Next</dt><dd>" adore" won and " despise" lost: a promising first reading. Test more sentences (e.g. " I love rain") before calling it a finding.</dd>
+      </dl></aside>
+    </div>
+  </div>
+</section>
+
+<!-- =============================== WORD GROUPS =============================== -->
+<section data-sec>
+  <h2 class="sec"><span class="hand">Test on many words</span><span class="why">positive, negative and neutral groups, each word on its own</span></h2>
+
+  <div class="row">
+    <div class="notes">
+      <div class="note" data-cat="mi" data-to="j1"><span class="tag">Mech interp</span><b>Your test words</b>You picked them. None is " love" or " hate", so the needle can't just be recognising the words it was built from.</div>
+      <div class="note" data-cat="py" data-to="j2"><span class="tag">Python</span><b>A list</b>Square brackets with commas: several strings kept together under one name.</div>
+      <div class="note" data-cat="mi" data-to="j3"><span class="tag">Mech interp</span><b>The neutral group</b>Words with no feeling attached. They should land in the middle; that's the baseline the other groups are compared with.</div>
+      <div class="note" data-cat="py" data-to="j4"><span class="tag">Python</span><b>A loop</b><code>for word in ...:</code> = "do the indented line once for each item, calling the current one <code>word</code>".</div>
+      <div class="note" data-cat="py" data-to="j5"><span class="tag">Python</span><b><code>+</code> joins lists</b>Three lists of 5 become one list of 15.</div>
+      <div class="note" data-cat="py" data-to="j6"><span class="tag">Python</span><b>The indent matters</b>The 4 spaces tell Python this line belongs inside the loop.</div>
+      <div class="note" data-cat="llm" data-to="j7"><span class="tag">LLMs</span><b>Why check tokens</b>Rarer words may split into pieces. A split word has no single clean arrow, so it gets swapped out.</div>
+    </div>
+    <div class="nbcol">
+      <div class="cellname">Check the test words are single tokens</div>
+      <div class="cell" id="cell-J">
+<pre class="src"><span class="t" id="j1">positive</span> = <span class="t" id="j2">[<span class="st">" joy"</span>, <span class="st">" bliss"</span>, <span class="st">" happy"</span>, <span class="st">" admiration"</span>, <span class="st">" affection"</span>]</span>
+negative = [<span class="st">" sad"</span>, <span class="st">" grief"</span>, <span class="st">" despise"</span>, <span class="st">" contempt"</span>, <span class="st">" animosity"</span>]
+<span class="t" id="j3">neutral</span> = [<span class="st">" table"</span>, <span class="st">" window"</span>, <span class="st">" robot"</span>, <span class="st">" street"</span>, <span class="st">" number"</span>]
+
+<span class="t" id="j4"><span class="kw">for</span> word <span class="kw">in</span></span> positive <span class="t" id="j5">+</span> negative + neutral:
+<span class="t" id="j6">    <span class="bi">print</span></span>(model.to_str_tokens(word))</pre>
+<pre class="out"><span class="t" id="j7">['&lt;|endoftext|&gt;', ' joy']</span>  … 15 lines, all single tokens</pre>
+      </div>
+      <aside class="summary"><span class="hand">In short</span><dl>
+        <dt>What</dt><dd>Put your 15 test words into three lists and show how each one tokenises.</dd>
+        <dt>Why</dt><dd>Only single-token words give one clean arrow to score.</dd>
+        <dt>Next</dt><dd>" adoration" split, so it became " admiration" (checked: one token). Now score all 15.</dd>
+      </dl></aside>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="notes">
+      <div class="note" data-cat="py" data-to="k1"><span class="tag">Python</span><b>Same loop, more inside</b>All three indented lines run once per word.</div>
+      <div class="note" data-cat="llm" data-to="k2"><span class="tag">LLMs</span><b>Each word on its own</b>A fresh run per word, so no other word can leak in (unlike " rain" after " despise").</div>
+      <div class="note" data-cat="py" data-to="k3"><span class="tag">Python</span><b>Last token, same spot</b>Same <code>[0, -1]</code> as the <code>love_vec</code> line: the word itself, at block 6.</div>
+      <div class="note" data-cat="math" data-to="k4"><span class="tag">Math</span><b>One dot product</b>One word's arrow @ the needle = one score.</div>
+      <div class="note" data-cat="py" data-to="k5"><span class="tag">Python</span><b><code>.item()</code> and <code>round</code></b><code>.item()</code> takes the plain number out of a 1-number tensor; <code>round(x, 2)</code> keeps 2 decimals.</div>
+      <div class="note" data-cat="mi" data-to="k8 k9"><span class="tag">Mech interp</span><b>Negatives: clean</b>All five below −8, under every neutral word. The needle spots "bad" well.</div>
+      <div class="note" data-cat="mi" data-to="k6 k7"><span class="tag">Mech interp</span><b>Positives: overlap</b>" bliss" and " admiration" score below some neutral words. The "good" end is blurrier (one guess: " love" has non-feeling uses).</div>
+      <div class="note" data-cat="math" data-to="k10 k11"><span class="tag">Math</span><b>Zero isn't the middle</b>Neutral words average −4.97, not 0. Measured from there, positive (+2.07) sits ~7 above and negative (−12.03) ~7 below.</div>
+      <div class="note" data-cat="mi" data-to="k10"><span class="tag">Mech interp</span><b>Prediction check</b>Group order held, as you guessed. " robot" wasn't odd. One sentence looked perfect; 15 words show it's partly working.</div>
+    </div>
+    <div class="nbcol">
+      <div class="cellname">Score every test word</div>
+      <div class="cell" id="cell-K">
+<pre class="src"><span class="t" id="k1"><span class="kw">for</span> word <span class="kw">in</span></span> positive + negative + neutral:
+<span class="t" id="k2">    _, cache = model.run_with_cache(word)</span>
+    s = cache[hook_name]<span class="t" id="k3">[<span class="nu">0</span>, -<span class="nu">1</span>]</span> <span class="t" id="k4">@ unit</span>
+    <span class="bi">print</span>(word, <span class="t" id="k5"><span class="bi">round</span>(s.item(), <span class="nu">2</span>)</span>)</pre>
+<pre class="out"> joy 2.2
+<span class="t" id="k6"> bliss -3.54</span>
+ happy 3.93
+<span class="t" id="k7"> admiration -1.74</span>
+ affection 9.48
+<span class="t" id="k8"> sad -8.15</span>
+ grief -12.22
+ despise -12.04
+ contempt -11.8
+<span class="t" id="k9"> animosity -15.96</span>
+<span class="t" id="k10"> table -7.07</span>
+ window -2.41
+ robot -6.08
+ street -7.99
+<span class="t" id="k11"> number -1.31</span></pre>
+      </div>
+      <aside class="summary"><span class="hand">In short</span><dl>
+        <dt>What</dt><dd>Run each of the 15 words alone and score it against the needle.</dd>
+        <dt>Why</dt><dd>See if the three groups line up: positive high, neutral middle, negative low.</dd>
+        <dt>Next</dt><dd>Order held on average (+2.07 / −4.97 / −12.03) but positives overlap neutrals. Next: average each group in code, then try more words.</dd>
+      </dl></aside>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="notes">
+      <div class="note" data-cat="py" data-to="l1"><span class="tag">Python</span><b>A function: <code>def</code></b>Packs steps under a name so you can reuse them. <code>word</code> is the input slot. Defining it runs nothing yet.</div>
+      <div class="note" data-cat="py" data-to="l2"><span class="tag">Python</span><b><code>return</code></b>Hands the result back to whoever called the function.</div>
+      <div class="note" data-cat="mi" data-to="l3"><span class="tag">Mech interp</span><b>Same score as before</b>Exactly the lines from the scoring cell, now reusable for any word you want to test later.</div>
+      <div class="note" data-cat="py" data-to="l4"><span class="tag">Python</span><b>A running total</b>Start at 0; each time round, add one score. <code>total = total + ...</code> means "the new total is the old total plus this".</div>
+      <div class="note" data-cat="math" data-to="l5"><span class="tag">Math</span><b>Average = total ÷ count</b><code>len(words)</code> counts the list (5), so it still works if you add words.</div>
+      <div class="note" data-cat="py" data-to="l6"><span class="tag">Python</span><b>Checked against hand maths</b>It matched the hand-worked averages (2.06 vs 2.07 is just rounding: the hand sum used 2-decimal scores), so the code does what you meant. Now <code>score(" any word")</code> tests a new word in one line.</div>
+    </div>
+    <div class="nbcol">
+      <div class="cellname">Average each group</div>
+      <div class="cell" id="cell-L">
+<pre class="src"><span class="t" id="l1"><span class="kw">def</span> score(word):</span>
+    _, cache = model.run_with_cache(word)
+    <span class="t" id="l2"><span class="kw">return</span></span> <span class="t" id="l3">(cache[hook_name][<span class="nu">0</span>, -<span class="nu">1</span>] @ unit).item()</span>
+
+<span class="kw">def</span> average(words):
+    <span class="t" id="l4">total = <span class="nu">0</span></span>
+    <span class="kw">for</span> word <span class="kw">in</span> words:
+        total = total + score(word)
+    <span class="kw">return</span> <span class="t" id="l5">total / <span class="bi">len</span>(words)</span>
+
+<span class="bi">print</span>(<span class="st">"positive"</span>, <span class="bi">round</span>(average(positive), <span class="nu">2</span>))
+<span class="bi">print</span>(<span class="st">"negative"</span>, <span class="bi">round</span>(average(negative), <span class="nu">2</span>))
+<span class="bi">print</span>(<span class="st">"neutral"</span>, <span class="bi">round</span>(average(neutral), <span class="nu">2</span>))</pre>
+<pre class="out"><span class="t" id="l6">positive 2.06</span>
+negative -12.03
+neutral -4.97</pre>
+      </div>
+      <aside class="summary"><span class="hand">In short</span><dl>
+        <dt>What</dt><dd>Wrap the scoring steps in reusable functions and average each group.</dd>
+        <dt>Why</dt><dd>One number per group makes the comparison clear, and the functions make testing new words one line.</dd>
+        <dt>Next</dt><dd>Check the code matches the hand-worked averages, then test more words.</dd>
+      </dl></aside>
+    </div>
+  </div>
+</section>
+
+<!-- =============================== CHEAT SHEET =============================== -->
+<section data-sec>
+<h2 class="sec"><span class="hand">Python patterns on this page</span><span class="why">a handful of shapes repeat; learn these and most lines become readable</span></h2>
+<div class="cheat">
+  <ol>
+    <li>Find the <code>=</code>. Left of it is a name; right of it is the work. The work runs first.</li>
+    <li>On the right, read dots left to right (big thing → part → part) and brackets inside-out.</li>
+    <li>For each word after a dot, ask: brackets or not? <code>()</code> = an action, none = a stored fact.</li>
+  </ol>
+  <table>
+    <thead><tr><th>Pattern</th><th>Read it as</th><th>Seen in</th></tr></thead>
+    <tbody>
+      <tr><td><code>name = something</code></td><td>Do the work on the right, store the result under the name</td><td>almost every cell</td></tr>
+      <tr><td><code>a, b = f()</code></td><td>The function returns two things; catch both, in order</td><td><code>load_gpt2</code>, <code>run_with_cache</code></td></tr>
+      <tr><td><code>_</code></td><td>A name for "I don't need this one"</td><td>Build the love − hate direction</td></tr>
+      <tr><td><code>thing.part</code></td><td>Read a stored fact (no brackets)</td><td><code>model.cfg.d_model</code>, <code>.shape</code></td></tr>
+      <tr><td><code>thing.do()</code></td><td>Do an action (brackets)</td><td><code>.norm()</code>, <code>.to_str_tokens()</code></td></tr>
+      <tr><td><code>f(x, key=value)</code></td><td>Give an input; <code>key=value</code> is a named setting</td><td><code>.norm(dim=-1)</code></td></tr>
+      <tr><td><code>"text"</code></td><td>A string; spaces inside the quotes count</td><td><code>" love"</code></td></tr>
+      <tr><td><code>x[...]</code></td><td>Look up or pick parts</td><td><code>cache_love[hook_name]</code>, <code>[0, -1]</code></td></tr>
+      <tr><td><code>-1</code></td><td>Count from the end: the last one</td><td><code>[0, -1]</code>, <code>dim=-1</code></td></tr>
+      <tr><td><code>print(a, b)</code></td><td>Show values under the cell</td><td>almost every cell</td></tr>
+      <tr><td><code>from a import b</code></td><td>Take <code>b</code> out of toolbox <code>a</code></td><td>Load the model</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<footer>Built from <code>notebooks/0005.ipynb</code> as run on 2026-12-07. New terms also live in <code>docs/glossary.md</code>.</footer>
+</div>
+
+<script>
+(function () {
+  const COL = { mi: '#0B7A8C', py: '#9A6700', llm: '#6D4FD1', math: '#C2410C', next: '#6B7280' };
+  const board = document.getElementById('board');
+  const svg = document.getElementById('wires');
+  const notes = Array.from(document.querySelectorAll('.note'));
+  const state = { mi: true, py: true, llm: true, math: true };
+
+  function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+  function targets(n) { return (n.dataset.to || '').split(/\s+/).filter(Boolean).map(id => document.getElementById(id)).filter(Boolean); }
+
+  // Which notes point at each target (for hovering the code).
+  const byTarget = new Map();
+  notes.forEach((n, i) => targets(n).forEach(t => { if (!byTarget.has(t)) byTarget.set(t, []); byTarget.get(t).push(i); }));
+
+  function papers() {
+    board.querySelectorAll('.paper').forEach(p => p.remove());
+    const b = board.getBoundingClientRect();
+    document.querySelectorAll('[data-sec]').forEach(sec => {
+      if (sec.classList.contains('collapsed')) return;
+      const cols = sec.querySelectorAll('.nbcol');
+      if (!cols.length) return;
+      const f = cols[0].getBoundingClientRect(), l = cols[cols.length - 1].getBoundingClientRect();
+      const p = document.createElement('div');
+      p.className = 'paper';
+      p.style.left = (f.left - b.left - 12) + 'px';
+      p.style.top = (f.top - b.top - 12) + 'px';
+      p.style.width = (f.width + 24) + 'px';
+      p.style.height = (l.bottom - f.top + 24) + 'px';
+      board.insertBefore(p, board.firstChild);
+    });
+  }
+
+  function draw() {
+    svg.setAttribute('width', 0);                         // collapse first, so the old size can't hold the page open
+    svg.setAttribute('height', 0);
+    papers();
+    const b = board.getBoundingClientRect();
+    svg.setAttribute('width', board.clientWidth);
+    svg.setAttribute('height', board.scrollHeight);
+    let html = '<defs>' + Object.keys(COL).map(k =>
+      '<marker id="m-' + k + '" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + COL[k] + '"/></marker>').join('') + '</defs>';
+    document.querySelectorAll('.t').forEach(t => { t.style.background = ''; t.style.boxShadow = ''; });
+    const gaps = {};
+
+    notes.forEach((n, i) => {
+      if (!n.offsetParent) return;                       // hidden by a lens
+      const cat = n.dataset.cat, col = COL[cat];
+      const nr = n.getBoundingClientRect();
+      const sx = nr.right - b.left, sy = nr.top - b.top + Math.min(nr.height / 2, 20);
+      targets(n).forEach(t => {
+        const isCell = t.classList.contains('cell');
+        if (!isCell && !t.style.background) { t.style.background = rgba(col, .16); t.style.boxShadow = 'inset 0 -2px 0 ' + col; }
+        const tr = isCell ? t.getBoundingClientRect() : (t.getClientRects()[0] || t.getBoundingClientRect());
+        let d, run = '';
+        const preLeft = isCell ? tr.left : t.closest('pre').getBoundingClientRect().left;
+        if (isCell || tr.left - preLeft < 24) {          // start of a line, or the whole cell: come in from the left
+          const ex = tr.left - b.left - 3;
+          const ey = isCell ? tr.top - b.top + Math.min(tr.height / 2, 24) : tr.top - b.top + tr.height / 2;
+          const dx = Math.max(40, (ex - sx) * .5);
+          d = 'M' + sx + ',' + sy + ' C' + (sx + dx) + ',' + sy + ' ' + (ex - dx) + ',' + ey + ' ' + ex + ',' + ey;
+        } else {                                          // middle of a line: enter at the left, run along the gap under the line
+          const key = Math.round(tr.bottom);
+          const k = (gaps[key] = (gaps[key] || 0) + 1) - 1;
+          const gy = tr.bottom - b.top + 2.5 + k * 2.5;
+          const px = preLeft - b.left + 4;
+          const ex = tr.left - b.left + Math.min(10, tr.width / 2);
+          const dx = Math.max(40, (px - sx) * .5);
+          d = 'M' + sx + ',' + sy + ' C' + (sx + dx) + ',' + sy + ' ' + (px - dx) + ',' + gy + ' ' + px + ',' + gy;
+          run = 'M' + px + ',' + gy + ' L' + ex + ',' + gy;   // dotted leader along the gap, so it doesn't read as an underline
+        }
+        if (run) {
+          html += '<path class="w" data-n="' + i + '" stroke="' + col + '" d="' + d + '"/>';
+          html += '<path class="w run" data-n="' + i + '" stroke="' + col + '" marker-end="url(#m-' + cat + ')" d="' + run + '"/>';
+        } else {
+          html += '<path class="w" data-n="' + i + '" stroke="' + col + '" marker-end="url(#m-' + cat + ')" d="' + d + '"/>';
+        }
+      });
+      html += '<circle class="w" data-n="' + i + '" cx="' + sx + '" cy="' + sy + '" r="2.6" fill="' + col + '"/>';
+    });
+    svg.innerHTML = html;
+  }
+
+  function focusNotes(list) {
+    svg.classList.add('focus');
+    list.forEach(i => {
+      svg.querySelectorAll('[data-n="' + i + '"]').forEach(p => p.classList.add('on'));
+      notes[i].classList.add('on');
+      targets(notes[i]).forEach(t => t.classList.add('on'));
+    });
+  }
+  function clearFocus() {
+    svg.classList.remove('focus');
+    document.querySelectorAll('.on').forEach(x => x.classList.remove('on'));
+  }
+  notes.forEach((n, i) => { n.addEventListener('mouseenter', () => focusNotes([i])); n.addEventListener('mouseleave', clearFocus); });
+  byTarget.forEach((list, t) => {
+    if (t.classList.contains('cell')) return;
+    t.addEventListener('mouseenter', () => focusNotes(list.filter(i => notes[i].offsetParent)));
+    t.addEventListener('mouseleave', clearFocus);
+  });
+
+  const chips = document.querySelectorAll('.chip[data-lens]');
+  function applyLenses() {
+    for (const k in state) document.body.classList.toggle('hide-' + k, !state[k]);
+    chips.forEach(c => c.setAttribute('aria-pressed', String(state[c.dataset.lens])));
+    draw();
+  }
+  chips.forEach(c => c.addEventListener('click', () => { state[c.dataset.lens] = !state[c.dataset.lens]; applyLenses(); }));
+  document.getElementById('all').addEventListener('click', () => { for (const k in state) state[k] = true; applyLenses(); });
+
+  // Click a section heading to collapse or expand it.
+  document.querySelectorAll('[data-sec] > .sec').forEach(h => {
+    h.title = 'Click to collapse or expand';
+    h.addEventListener('click', () => { h.parentElement.classList.toggle('collapsed'); draw(); });
+  });
+
+  let raf = 0;
+  const redraw = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); };
+  window.addEventListener('resize', redraw);
+  if (window.ResizeObserver) new ResizeObserver(redraw).observe(board);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+  window.addEventListener('load', redraw);
+  draw();
+})();
+</script>
+</body>
+</html>
