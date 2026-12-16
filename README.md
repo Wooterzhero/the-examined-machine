@@ -8,7 +8,9 @@ A personal lab for learning mechanistic interpretability: looking inside a small
 open-weight language model (GPT-2 small) to see how it represents concepts.
 The name is the aim: examine the machine, don't take it on trust.
 
-I'm a beginner, learning this field step by step and keeping the record public.
+This is a personal learning project: I'm teaching myself the field, one experiment at a time.
+As AI becomes more impactful, I want to understand how these systems work on the inside.
+I'm a beginner and keep the record public.
 
 ## How this was made
 
