@@ -31,8 +31,22 @@ session as video/reading, with Claude, or solo.
 ## Inspirations
 
 - **[California Institute for Machine Consciousness](https://cimc.ai/) (CIMC).** An independent non-profit doing open-source research toward testable theories of consciousness, and treating the ethics as a research field of its own. The one I feel most aligned with.
-- **Am I?** A documentary directed by Milo Reed that follows researcher Cameron Berg as he asks whether AI systems could be conscious.
-- **Google DeepMind.** For its research, including work on understanding what happens inside models.
+- **[Reciprocal Research](https://reciprocalresearch.org/).** A nonprofit, founded and led by Cameron Berg, developing the empirical science of AI cognition and consciousness, with mechanistic interpretability as one of its tools. Berg's investigation is followed in the documentary *[Am I?](https://am-i.film/)*, directed by Milo Reed.
+- **[Anthropic](https://www.anthropic.com/research).** The lab I follow most closely: its interpretability team, which publishes on the [Transformer Circuits thread](https://transformer-circuits.pub/), and its AI safety research on the [Alignment Blog](https://alignment.anthropic.com/). Several ideas in this lab come from there.
+
+### Also following
+
+- **Google DeepMind.** Its [research](https://deepmind.google/research/) includes a mechanistic interpretability team, which released [Gemma Scope](https://deepmind.google/discover/blog/gemma-scope-helping-the-safety-community-shed-light-on-the-inner-workings-of-language-models/), open tools for looking inside Gemma models.
+- **OpenAI.** Its [research](https://openai.com/research/) includes interpretability work such as [understanding neural networks through sparse circuits](https://openai.com/index/understanding-neural-networks-through-sparse-circuits/).
+
+### Next on my learning list
+
+Groups I haven't looked into closely yet:
+
+- **[Goodfire](https://www.goodfire.ai/).** An interpretability research lab building the science and tools to understand AI models.
+- **[Apollo Research](https://www.apolloresearch.ai/).** Works on reducing risks from advanced AI, including evaluations of models.
+- **[EleutherAI](https://www.eleuther.ai/).** A non-profit lab doing open science: models, datasets, tools and research.
+- **[Transluce](https://transluce.org/).** A nonprofit lab working on public understanding and oversight of AI.
 
 *More to come here, including why each one matters to me.*
 
@@ -62,8 +76,6 @@ neutral word, but the positive words overlapped the neutral ones (group averages
 +2.06 / −4.97 / −12.03). One direction, 15 words: exploration, not evidence yet.
 Typed by me, guided line by line by Claude.
 
-`docs/MORNING_REPORT.md` is a snapshot from 2026-10-30.
-
 | Experiment | What | Result (one line) |
 |---|---|---|
 | [E000](journal/E000_gpu_smoke_test.md) | GPU smoke test | CUDA OK, 66.8 TFLOPS bf16, VRAM released after stop |
@@ -72,7 +84,8 @@ Typed by me, guided line by line by Claude.
 | [E003](journal/E003_head_ablation.md) | Silence head L5H10 on one prompt, with a sham control | P(" John") rose 41.14% → 48.24% (+7.10 pp); the pre-run prediction said *decrease*. Notebook record and scripted reproduction agree |
 
 ## The dashboard
-`lab dashboard` opens a local Streamlit app at http://127.0.0.1:8590 with four pages:
+The dashboard runs on your own computer, not on the web: clone the repo, set up the lab, then
+`lab dashboard` opens it in your browser at `127.0.0.1:8590`. It has four pages:
 **Home** (lab status, model, findings), **Model Explorer** (tokens, attention, embeddings,
 residual stream, logit lens, all measured live), **Experiment Explorer** (silence or scale one
 attention head for one forward pass, always next to a sham control) and **Findings** (E001–E003
@@ -91,7 +104,7 @@ Everything runs only when you start it. From any terminal in this folder:
 |---|---|
 | `lab setup` | Installs Python 3.12 and all packages into `C:\Users\<you>\mi-lab-data` (first time, or to rebuild) |
 | `lab start` | Launches JupyterLab (localhost only) in your browser |
-| **`lab stop`** | **Terminates every lab process and frees GPU memory. Run this before gaming.** |
+| **`lab stop`** | **Terminates every lab process and frees GPU memory. Run it when you're done.** |
 | `lab dashboard` | Launches the research dashboard (localhost only) in your browser; `lab dashboard stop` / `status` |
 | `lab status` | Shows what's running, GPU memory, disk space, data-folder size |
 | `lab run experiments\E000_gpu_smoke_test.py` | Runs a script with the lab's Python |
@@ -107,8 +120,8 @@ default they are blocked, so nothing is fetched by accident.
 - No files bigger than a few MB in this synced folder. Heavy files go to `mi-lab-data`.
 - `lab stop` only touches processes whose `.exe` lives inside `mi-lab-data`.
 
-### Gaming / work gotcha
-An open Jupyter notebook keeps its GPU memory even when idle. `lab stop` first.
+### GPU memory
+An open Jupyter notebook keeps its GPU memory even when idle, so other programs can't use it. `lab stop` frees it.
 
 ### Full removal
 Run `lab remove-data` (or delete `C:\Users\<you>\mi-lab-data`). Nothing else on
@@ -159,6 +172,5 @@ Run records store locations as `<LAB_ROOT>` and `<LAB_DATA>` rather than absolut
 paths, so they contain no machine-specific details.
 
 ## Phases
-See `docs/00_setup_proposal.md`. Phases 0–1 are done; Phase 2 (Gemma-2-2B),
-Phase 3 (sparse autoencoders) and Phase 4 (causal interventions) each need
-separate approval before anything is downloaded.
+See `docs/00_setup_proposal.md`. Phases 0–1 are done. Next come Phase 2 (a larger model,
+Gemma-2-2B), Phase 3 (sparse autoencoders) and Phase 4 (causal interventions).
