@@ -11,10 +11,46 @@ One entry per study session, newest first. This tracks the journey: time spent, 
 
 | Date | Time | Focus | Mode |
 |---|---|---|---|
+| 2026-12-13 | 1.5 h | Course Unit 1, lesson 1: booleans, comparisons, if/elif/else, functions | With Claude |
 | 2026-12-07 | 3.5 h | Valence compass (notebook 0005): scored a sentence and 15 test words against love − hate; first lists, loops and functions | With Claude |
 | 2026-11-28 | ~5 h | Video 1, first 15 minutes: neurons, layers, activation vectors. Then project setup: this log, GitHub prep, new name | Video + with Claude |
 
-**Total so far:** ~8.5 h over 2 logged days. (A study session on 2026-12-02 is not logged yet.)
+**Total so far:** ~10 h over 3 logged days. (A study session on 2026-12-02 is not logged yet.)
+
+---
+
+## 2026-12-13 (Sunday)
+
+**Time:** 1.5 hours (course focus timer, plus some work away from the course).
+**Mode:** with Claude. The lessons are study material Claude wrote for me. I ran and changed the cells, did the Try its, and asked the Ask panel (Claude) when stuck.
+**Course:** The Examined Machine (`lab course`), Unit 1, lesson 1, "Booleans and conditionals".
+
+**What I did**
+- Worked through every card of the lesson 1 tutorial: True/False, the six comparisons, `and`/`or`/`not`, `if`/`else`, `elif`, functions, and the `if` inside every neuron (ReLU).
+- Did the Try its. The `elif` one confused me: the code already worked, and the task was to break it on purpose (swap the questions, set size to 11). It prints "medium" instead of "large".
+- Used the Ask panel for the first time (4 questions).
+- Wrote a first "in my own words" answer about booleans and `if`.
+
+**What I got wrong, and fixed**
+- My first draft called a boolean a function. A boolean is a value, `True` or `False`. A comparison like `temp > 20` makes one, and `if` uses it to decide whether to run a block.
+
+**Ideas covered**
+- One `=` stores a value; `==` asks a question.
+- Python reads `if` / `elif` from the top and stops at the first True, so ask the narrowest question first.
+- `def` writes a function down; `return` hands the answer back. `print` only shows it.
+
+**Course changes (made by Claude, from my feedback)**
+- The Ask chat now only remembers what was said on the card I'm on. Before, it answered about the wrong card.
+- Enter sends a question, Shift + Enter adds a new line.
+- Every tutorial Try it has a "Check your answer" reveal.
+- Six cards have an optional "Show the code as a diagram" panel: notes with lines into the code.
+
+**Open questions**
+- Would a short video at the start of each lesson help me more? I think watching someone explain and show it first would.
+
+**Next**
+- The lesson 1 exercise.
+- The blank-page task, when I get to it.
 
 ---
 

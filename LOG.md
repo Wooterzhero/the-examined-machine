@@ -4,6 +4,17 @@ Short entries for my weekly planner, newest first. The fuller record is in
 [`journal/LEARNING_LOG.md`](journal/LEARNING_LOG.md).
 
 ```
+Lab log 2026-12-13
+Hours: 1.5 (course focus timer, plus some work away from the course)
+Did: The Examined Machine, Unit 1, lesson 1 "Booleans and conditionals" (tutorial, all cards). Ran and changed the cells, did the Try its, and used the Ask panel for the first time (4 questions). Wrote a first "in my own words" answer.
+Can explain now: True/False, comparisons, = vs ==, and/or/not, if/elif/else, why the order of if/elif matters (narrowest question first), def/return. Covered today; not yet tested in the exercise.
+Still shaky: my first own-words draft called a boolean a function. It is a value (True or False); a comparison makes it and if uses it. Needed help to see that the elif Try it wanted me to break the code on purpose.
+Stopped at: Unit 1, lesson 1 tutorial, last card ("Before the exercise"). Next: the lesson 1 exercise.
+Blank-page task: not yet.
+Questions for Bob: I learn better when I watch someone explain and show it first. Could each lesson start with a short video?
+```
+
+```
 Lab log 2026-12-07
 Hours: 3.5 (6:00 to 9:30 pm)
 Did: Notebook 0005 (valence compass), with Claude explaining each line. Reran the earlier cells, then typed 5 new cells: the test sentence's arrows ([9, 768]), one compass score per token, a token check for 15 test words I picked (5 positive, 5 negative, 5 neutral), a score for each word, and group averages with my first functions. Read summaries of Anthropic's Dec 3 interpretability priorities update and of Berg & Kaiser, "Language Models Act on Hidden Valence". Claude built an annotated diagram of the notebook (docs/notebook_0005_guide.html).

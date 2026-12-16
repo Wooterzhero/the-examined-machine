@@ -3,7 +3,7 @@
 Purpose: a personal site that publishes *selected* experiments, explains the
 methods in plain language, and documents the journey of learning mechanistic
 interpretability, AI safety and philosophy. Audience: curious readers, other
-beginners, and future collaborators/employers. Nothing from `runs/` or the lab
+beginners, and future collaborators. Nothing from `runs/` or the lab
 data folder is published automatically; every post is a deliberate, edited
 selection.
 
